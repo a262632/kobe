@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="zh-Hant"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>神戶・鳴門・姬路・岡山 旅行手帖</title>
+<meta name="claude:search" content="2027年1月關西與岡山七日旅行手冊，可查看航班與每日行程、記帳分帳、勾選行前清單。米色、淡黃與天空藍的手機版旅遊行程網站。">
+<style>
+:root{--bg:#faf7ee;--card:#fffdf7;--ink:#54462f;--sub:#85755a;--sky:#fdf0b0;--yel:#fdf0b0;--line:#e6d7b5;color-scheme:light}
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.6 ui-rounded,"Hiragino Maru Gothic ProN","PingFang TC","Noto Sans TC",sans-serif}
+main{max-width:520px;margin:auto;padding:12px 14px 96px}
+header{background:var(--sky);border-radius:28px 28px 28px 8px;padding:16px}
+h1{font-size:21px;margin:0}h2{font-size:17px;margin:18px 0 8px}
+small{color:var(--sub);display:block}
+.card{background:var(--card);border:1.5px solid var(--line);border-radius:18px;padding:12px 14px;margin:10px 0}
+nav{position:fixed;left:0;right:0;bottom:0;display:flex;background:var(--card);border-top:1.5px solid var(--line);padding:6px 6px calc(6px + env(safe-area-inset-bottom,0px))}
+button,input,select{font:inherit;color:var(--ink);border:1.5px solid var(--line);background:var(--card);border-radius:12px;padding:7px 10px;min-width:0}
+nav button{flex:1;border:0}
+nav button[aria-pressed=true],.primary{background:var(--yel);font-weight:700}
+#days{display:flex;gap:6px;overflow-x:auto;padding:12px 0 4px}
+#days button{flex:0 0 58px;background:var(--c);border:2px solid transparent}
+#days button[aria-pressed=true]{border-color:var(--ink);font-weight:700}
+.stop{display:grid;grid-template-columns:48px 1fr;gap:8px;border-left:8px solid var(--c)}
+.tag{display:inline-block;background:var(--c);border-radius:99px;padding:0 10px;font-size:13px;margin-right:4px}
+.form{display:grid;grid-template-columns:1fr 1fr;gap:8px}.wide{grid-column:1/-1}
+.row{display:flex;justify-content:space-between;gap:8px;align-items:center}
+label.check{display:flex;gap:10px;padding:6px 0}
+</style></head><body><main>
+<header><h1>⛩️ 神戶・鳴門・姬路・岡山</h1><small>2027/1/10–1/16　2人1房　🌊🏯♨️🍑</small></header>
+<small id="sync">正在連接共用資料…</small>
+
+<section id="p0">
+<div class="card"><b>🛫 去程 1/10（日）長榮 BR178</b><br>桃園 06:30 → 關西 09:55<small>班號請向航空公司核對</small></div>
+<div class="card"><b>🛬 回程 1/16（六）長榮 BR175</b><br>神戶 19:00 → 桃園 21:15（第2航廈）<small>手冊註記 17:00 前報到；回程時間為暫估</small></div>
+<div class="card"><b>🏨 住宿</b><br>1/10–14 雷姆+飯店<small>〒650-0001 神戶市中央區加納町4-2-1</small>1/14–16 東方飯店<small>地址待補</small></div>
+<div class="card"><b>🆘 緊急</b><br>警察 110　救護 119<br>外交部旅外專線 +886-800-085-095</div>
+</section>
+
+<section id="p1" hidden><div id="days"></div><div id="plan"></div></section>
+
+<section id="p2" hidden>
+<h2>記一筆</h2>
+<div class="card form">
+<input id="date" type="date" value="2027-01-10" aria-label="日期"><select id="cat" aria-label="分類"><option>餐飲<option>交通<option>購物<option>住宿<option>門票<option>其他</select>
+<input id="item" class="wide" placeholder="項目，例如：拉麵">
+<input id="amt" type="number" min="0" inputmode="decimal" placeholder="金額"><select id="cur" aria-label="幣別"><option value="JPY">日圓 ¥<option value="TWD">台幣 NT$</select>
+<label class="wide">誰付的 <select id="payer"></select></label>
+<div class="wide">分給誰 <span id="split"></span></div>
+<button id="add" class="primary wide">新增花費</button><small id="msg" class="wide"></small>
+</div>
+<h2>分帳結果</h2><div class="card" id="sum"></div>
+<h2>明細</h2><div id="list"></div>
+<h2>設定</h2><div class="card form">
+<label class="wide">旅伴（用逗號分隔）<input id="names" style="width:100%"></label>
+<label class="wide">匯率 ¥1 = NT$ <input id="rate" type="number" step="0.001"></label>
+<button id="save" class="wide">儲存設定</button></div>
+</section>
+
+<section id="p3" hidden><h2>🎒 行前準備</h2><div class="card" id="checks"></div>
+<div class="row"><input id="newc" placeholder="新增準備項目" style="flex:1"><button id="addc">新增</button></div></section>
+</main><nav id="nav"></nav>
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+// [時間, 交通, 景點, 停留]
+const D=[
+['10日','抵達關西・摩耶山夜景','#fff1a8','雷姆+飯店',[['09:55','飛機','關西機場入境','1.5小時'],['12:00','公車','到三宮、雷姆寄放行李、午餐','2小時'],['16:30','公車・纜車','摩耶山掬星台看夜景','1.5小時']]],
+['11日','藥妝・姬路城','#eedfbd','雷姆+飯店',[['09:30','步行','三宮藥妝店','1.5小時'],['11:30','電車','姬路城','2.5小時'],['15:00','步行','好古園','1.5小時'],['17:30','步行','夜間點燈','1小時']]],
+['12日','鳴門渦潮・Outlet','#fff6c9','雷姆+飯店',[['08:30','公車','龜浦觀光港','30分'],['時間待定','船','Wonder 鳴門號看渦潮','30分'],['接續','計程車','鳴門公園','1.5小時'],['下午','公車','Outlet','2小時']]],
+['13日','有馬溫泉・六甲山','#e6d3ab','雷姆+飯店',[['09:30','電車・公車','有馬溫泉','4小時'],['15:00','纜車・公車','六甲山花園展望台','1.5小時'],['17:30','公車','天覽台夜景','1小時']]],
+['14日','倉敷・岡山','#fbe58f','東方飯店',[['09:00','電車','倉敷美觀地區','3小時'],['13:30','電車・公車','岡山後樂園','1.5小時'],['15:15','步行','岡山城','1小時'],['17:00','電車','返回神戶','待定']]],
+['15日','淡路島','#f4ead3','東方飯店',[['09:00','公車','淡路夢舞台','2小時'],['11:30','公車','二次元之森','3小時'],['15:30','公車・計程車','淡路島西海岸','2小時']]],
+['16日','北野異人館・回家','#f7dc9c','溫暖的家',[['10:00','步行','北野異人館','2.5小時'],['13:00','步行','三宮元町午餐、散步','3小時'],['16:15','Port Liner','神戶機場，17:00 前報到','到登機'],['19:00','飛機','BR175 返回桃園','']]]];
+let day=0,local={},remote={},db=null;
+try{local=JSON.parse(localStorage.getItem('kobe')||'{}')}catch(e){}
+const all=()=>({...remote,...local});
+const cfg=()=>all().settings||{names:['我','旅伴'],rate:0.21};
+function keep(){try{localStorage.setItem('kobe',JSON.stringify(local))}catch(e){}}
+async function put(id,v){
+ local[id]=v;keep();render();
+ if(!db)return;
+ try{await db.doc('trip/'+id).set(v);if(local[id]===v){delete local[id];remote[id]=v;keep()}}
+ catch(e){$('sync').textContent='⚠️ 同步失敗（可能沒有編輯權限），變更只存在這支手機';}
+}
+function plan(){
+ $('days').innerHTML=D.map((d,i)=>`<button style="--c:${d[2]};color:#4a3d28" aria-pressed="${i==day}" data-day="${i}">1/${10+i}<br>${'日一二三四五六'[i]}</button>`).join('');
+ const d=D[day];
+ $('plan').style.setProperty('--c',`color-mix(in srgb,${d[2]} 70%,var(--card))`);
+ $('plan').innerHTML=`<h2>${d[1]}</h2><small>時間、交通與停留為暫排建議，出發前請核對班次與營業時間</small>`+d[4].map(s=>`<div class="card stop"><b>${s[0]}</b><div><span class="tag">${s[1]}</span><br><b>${s[2]}</b><small>${s[3]&&'停留 '+s[3]}</small></div></div>`).join('')+`<div class="card" style="background:var(--c)">🛏️ 今晚住：${d[3]}</div>`;
+}
+let shown='';
+function render(){
+ const c=cfg(),a=all(),N=c.names;
+ if(shown!==JSON.stringify(c)){shown=JSON.stringify(c);
+  $('names').value=N.join(', ');$('rate').value=c.rate;
+  $('payer').innerHTML=N.map(n=>`<option>${esc(n)}</option>`).join('');
+  $('split').innerHTML=N.map(n=>`<label><input type="checkbox" checked value="${esc(n)}">${esc(n)}</label> `).join('');}
+ const E=Object.entries(a).filter(([k,v])=>k[0]=='e'&&v&&!v.gone).sort((x,y)=>y[1].date.localeCompare(x[1].date));
+ const tw=e=>e.cur=='JPY'?e.amt*c.rate:e.amt, f=n=>'NT$ '+Math.round(n).toLocaleString();
+ let total=0,cats={},bal={},paid={};
+ for(const[,e]of E){const v=tw(e);total+=v;cats[e.cat]=(cats[e.cat]||0)+v;paid[e.payer]=(paid[e.payer]||0)+v;bal[e.payer]=(bal[e.payer]||0)+v;for(const n of e.split)bal[n]=(bal[n]||0)-v/e.split.length}
+ const owe=Object.entries(bal).filter(x=>x[1]<-.5).map(x=>[x[0],-x[1]]),get=Object.entries(bal).filter(x=>x[1]>.5),T=[];
+ for(let i=0,j=0;i<owe.length&&j<get.length;){const m=Math.min(owe[i][1],get[j][1]);T.push(`${esc(owe[i][0])} 給 ${esc(get[j][0])} <b>${f(m)}</b>`);owe[i][1]-=m;get[j][1]-=m;if(owe[i][1]<.5)i++;if(get[j][1]<.5)j++}
+ const rows=o=>Object.entries(o).map(([k,v])=>`<div class="row"><span>${esc(k)}</span><span>${f(v)}</span></div>`).join('');
+ $('sum').innerHTML=`<div class="row"><b>總支出</b><b>${f(total)}</b></div>${rows(cats)}<hr><small>各人已付</small>${rows(paid)}<hr>${T.join('<br>')||'目前不用互相補錢'}`;
+ $('list').innerHTML=E.map(([k,e])=>`<div class="card row"><div><b>${esc(e.item)}</b><small>${esc(e.date.slice(5))} ${esc(e.cat)}，${esc(e.payer)}付，分給${esc(e.split.join('、'))}</small></div><div>${e.cur=='JPY'?'¥':'NT$'}${Number(e.amt).toLocaleString()}<br><button data-del="${esc(k)}">刪除</button></div></div>`).join('')||'<small>還沒有花費，從上面記第一筆。</small>';
+ const base=['護照（效期確認）','機票與訂房確認','Visit Japan Web 登錄','日圓與信用卡','交通 IC 卡','網卡或 eSIM','旅遊保險','保暖衣物、手套、暖暖包','行動電源（隨身攜帶）','常備藥','確認纜車、渦潮船班、夜間點燈營運'];
+ const items=base.map((t,i)=>['c'+i,{t}]).filter(x=>!a[x[0]]).concat(Object.entries(a).filter(([k])=>k[0]=='c')).sort((x,y)=>x[0].localeCompare(y[0],'en',{numeric:true}));
+ $('checks').innerHTML=items.map(([k,v])=>`<label class="check"><input type="checkbox" data-c="${esc(k)}" data-t="${esc(v.t)}" ${v.on?'checked':''}>${esc(v.t)}</label>`).join('');
+}
+$('nav').innerHTML=['✈️ 航班','🗓️ 行程','💰 記帳','✅ 準備'].map((t,i)=>`<button data-tab="${i}" aria-pressed="${!i}">${t}</button>`).join('');
+document.addEventListener('click',e=>{
+ const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+ if(d.tab){for(let i=0;i<4;i++)$('p'+i).hidden=i!=d.tab;document.querySelectorAll('[data-tab]').forEach(x=>x.setAttribute('aria-pressed',x==b));scrollTo(0,0)}
+ if(d.day){day=+d.day;plan()}
+ if(d.del){if(b.textContent=='刪除')b.textContent='確定刪除';else put(d.del,{gone:true})}
+});
+$('checks').onchange=e=>{const t=e.target;put(t.dataset.c,{t:t.dataset.t,on:t.checked})};
+$('addc').onclick=()=>{const t=$('newc').value.trim();if(t){$('newc').value='';put('c'+Date.now(),{t})}};
+$('add').onclick=()=>{
+ const item=$('item').value.trim(),amt=+$('amt').value,split=[...document.querySelectorAll('#split input:checked')].map(x=>x.value);
+ if(!item||!(amt>0)||!split.length||!$('date').value){$('msg').textContent='請填日期、項目、大於 0 的金額，並至少勾一人分帳';return}
+ put('e'+Date.now()+Math.random().toString(36).slice(2,6),{date:$('date').value,cat:$('cat').value,item,amt,cur:$('cur').value,payer:$('payer').value,split});
+ $('item').value=$('amt').value='';$('msg').textContent='已新增';
+};
+$('save').onclick=()=>{const names=[...new Set($('names').value.split(/[,，、]/).map(s=>s.trim()).filter(Boolean))];if(names.length)put('settings',{names,rate:+$('rate').value||0.21})};
+plan();render();
+(async()=>{
+ try{db=await window.claude?.use('db')}catch(e){}
+ if(!db){$('sync').textContent='目前無法共用，資料只存在這支手機';return}
+ db.collection('trip').onSnapshot(s=>{remote={};s.docs.forEach(d=>remote[d.id]=d.data());$('sync').textContent=Object.keys(local).length?'⚠️ 有變更尚未同步，只存在這支手機':'☁️ 共用資料已連接';render()},()=>{$('sync').textContent='⚠️ 共用資料讀取失敗'});
+})();
+</script></body></html>
