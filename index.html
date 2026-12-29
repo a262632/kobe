@@ -1,584 +1,247 @@
 <!DOCTYPE html>
-<html lang="zh-Hant">
+<html lang="zh-Hant" data-theme="washi">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>神戶旅手帖 — 2027/01/10 – 01/16 日本神戶 7 日深度旅遊</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>神戶旅手帖 — 2027/01/10 - 01/16 日本神戶 7 日深度旅遊</title>
+  <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
+  <!-- Google Fonts: Zen Maru Gothic & Noto Sans TC -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Zen+Maru+Gothic:wght@500;700;900&display=swap" rel="stylesheet" />
+  <!-- Font Awesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+
   <style>
-    :root {
-      --bg-washi: #f7f1e6;
-      --card-bg: #fffdf9;
-      --ink: #3c2f26;
-      --muted: #7a6858;
-      --accent: #c94c2e;
-      --accent-soft: #f5e2dc;
-      --border: #e5d8c5;
-      --mint-bg: #e2f2ea;
-      --mint-ink: #2b6e52;
-      --chip-bg: #f1e9dc;
+    /* =====================================================================
+       主題色系 CSS 變數（4 種日本復古手繪手帳風格）
+       ===================================================================== */
+    :root, [data-theme="washi"] {
+      --bg-paper: #FAF5EC;
+      --bg-dot: rgba(62, 51, 44, 0.08);
+      --card-bg: #FFFFFF;
+      --card-soft: #FFFBF4;
+      --text-main: #2F2621;
+      --text-muted: #76685F;
+      --accent-primary: #C84B31;
+      --accent-secondary: #4D6F63;
+      --accent-tertiary: #D49445;
+      --border-line: #E2D8CC;
+      --border-dashed: #CFC2B3;
+      --badge-bg: #F3ECE2;
+      --timeline-line: #9E9286;
+      --shadow-card: 0 4px 14px rgba(62, 51, 44, 0.06);
     }
+    [data-theme="taisho"] {
+      --bg-paper: #F1F5F9;
+      --bg-dot: rgba(30, 58, 95, 0.07);
+      --card-bg: #FFFFFF;
+      --card-soft: #F8FAFC;
+      --text-main: #1E293B;
+      --text-muted: #5A6B82;
+      --accent-primary: #1E4E79;
+      --accent-secondary: #C85A3F;
+      --accent-tertiary: #D99A3B;
+      --border-line: #CBD5E1;
+      --border-dashed: #94A3B8;
+      --badge-bg: #E2E8F0;
+      --timeline-line: #64748B;
+      --shadow-card: 0 4px 14px rgba(30, 48, 70, 0.07);
+    }
+    [data-theme="sakura"] {
+      --bg-paper: #F6F9F4;
+      --bg-dot: rgba(93, 123, 111, 0.09);
+      --card-bg: #FFFFFF;
+      --card-soft: #FBFCF9;
+      --text-main: #2C3A33;
+      --text-muted: #62756C;
+      --accent-primary: #D46A84;
+      --accent-secondary: #4E725A;
+      --accent-tertiary: #D9A652;
+      --border-line: #D4E0D7;
+      --border-dashed: #B2C4B8;
+      --badge-bg: #EBF2EC;
+      --timeline-line: #7B8E82;
+      --shadow-card: 0 4px 14px rgba(47, 62, 55, 0.06);
+    }
+    [data-theme="night"] {
+      --bg-paper: #F4EFE9;
+      --bg-dot: rgba(68, 52, 42, 0.08);
+      --card-bg: #FFFFFF;
+      --card-soft: #FCF8F2;
+      --text-main: #2B2127;
+      --text-muted: #6B5A64;
+      --accent-primary: #B45309;
+      --accent-secondary: #3730A3;
+      --accent-tertiary: #D97706;
+      --border-line: #DDD0C0;
+      --border-dashed: #C4B49F;
+      --badge-bg: #ECE3D6;
+      --timeline-line: #8A7A70;
+      --shadow-card: 0 4px 16px rgba(44, 34, 40, 0.08);
+    }
+
+    * { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; width: 100%; overflow-x: hidden; }
     body {
-      background-color: var(--bg-washi);
-      background-image: radial-gradient(#dfd2bd 1px, transparent 1px);
-      background-size: 20px 20px;
-      color: var(--ink);
-      font-family: -apple-system, BlinkMacSystemFont, "Noto Sans TC", "Microsoft JhengHei", sans-serif;
+      font-family: 'Zen Maru Gothic', 'Noto Sans TC', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: var(--bg-paper);
+      color: var(--text-main);
+      background-image: radial-gradient(var(--bg-dot) 1.2px, transparent 1.2px);
+      background-size: 18px 18px;
+      padding-bottom: 92px;
+      -webkit-tap-highlight-color: transparent;
+      transition: background-color 0.25s ease, color 0.25s ease;
     }
-    .washi-card {
-      background: var(--card-bg);
-      border: 1px solid var(--border);
-      border-radius: 1.25rem;
-      box-shadow: 0 2px 10px rgba(60, 47, 38, 0.04);
+    @media (min-width: 768px) { body { padding-bottom: 40px; } }
+
+    .text-main { color: var(--text-main); }
+    .text-muted { color: var(--text-muted); }
+    .text-accent { color: var(--accent-primary); }
+    .text-secondary { color: var(--accent-secondary); }
+    .text-tertiary { color: var(--accent-tertiary); }
+    .bg-paper { background-color: var(--bg-paper); }
+    .bg-card { background-color: var(--card-bg); }
+    .bg-soft { background-color: var(--card-soft); }
+    .bg-badge { background-color: var(--badge-bg); }
+    .bg-accent { background-color: var(--accent-primary); }
+    .bg-secondary { background-color: var(--accent-secondary); }
+    .border-theme { border-color: var(--border-line); }
+    .border-dashed-theme { border-color: var(--border-dashed); }
+
+    .notebook-card {
+      background-color: var(--card-bg);
+      border: 1.5px solid var(--border-line);
+      border-radius: 1.15rem;
+      box-shadow: var(--shadow-card);
     }
-    .tab-btn {
-      transition: all 0.15s ease;
+    .spot-card {
+      background-color: var(--card-bg);
+      border: 1.5px solid #4E463F;
+      border-radius: 1.15rem;
+      box-shadow: var(--shadow-card);
+      position: relative;
+      overflow: hidden;
     }
-    .tab-btn.active {
-      background: var(--accent);
+    .timeline-rail {
+      position: relative;
+      padding-left: 14px;
+      margin-left: 6px;
+      border-left: 2px dashed var(--timeline-line);
+    }
+    .timeline-step { position: relative; padding-bottom: 13px; }
+    .timeline-step:last-child { padding-bottom: 2px; }
+
+    .btn-primary {
+      background-color: var(--accent-primary);
       color: #fff;
-      border-color: var(--accent);
-      box-shadow: 0 2px 8px rgba(201, 76, 46, 0.25);
+      border-radius: 9999px;
+      border: 1.5px solid transparent;
+      transition: transform 0.1s ease, opacity 0.2s ease;
     }
-    .day-pill {
-      background: #f4efe6;
-      border: 1px solid #e4d9c8;
-      border-radius: 0.75rem;
+    .btn-primary:active { transform: scale(0.96); }
+    .btn-secondary {
+      background-color: var(--accent-secondary);
+      color: #fff;
+      border-radius: 9999px;
+      border: 1.5px solid transparent;
     }
-    @media (max-width: 640px) {
-      .hide-sm { display: none; }
+    .btn-outline {
+      background-color: var(--card-bg);
+      color: var(--text-main);
+      border: 1.5px solid var(--border-line);
+      border-radius: 9999px;
+    }
+    .btn-outline:hover { border-color: var(--accent-primary); }
+    .icon-btn {
+      width: 28px; height: 28px;
+      display: inline-flex; align-items: center; justify-content: center;
+      border-radius: 9999px;
+      border: 1px solid var(--border-line);
+      background: var(--card-bg);
+      color: var(--text-muted);
+      font-size: 11px;
+    }
+    .icon-btn:hover { color: var(--accent-primary); border-color: var(--accent-primary); }
+
+    .desktop-tab-active {
+      background-color: var(--accent-primary) !important;
+      color: #fff !important;
+      border-color: var(--accent-primary) !important;
+    }
+    .mobile-tab-active { color: var(--accent-primary) !important; font-weight: 900; }
+
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    .check-circle {
+      width: 22px; height: 22px; border-radius: 9999px;
+      border: 2px solid var(--border-dashed);
+      display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+    }
+    .check-circle.checked {
+      background-color: var(--accent-secondary);
+      border-color: var(--accent-secondary);
+      color: #fff;
+    }
+    .polaroid {
+      background: #fff; padding: 10px 10px 16px 10px; border-radius: 10px;
+      border: 1px solid rgba(0,0,0,0.08);
+      box-shadow: 0 6px 16px rgba(0,0,0,0.08);
+    }
+    .hanko-stamp {
+      border: 2px solid var(--accent-primary); color: var(--accent-primary);
+      padding: 2px 8px; border-radius: 6px; font-weight: 900; transform: rotate(-8deg);
     }
   </style>
 </head>
-<body class="min-h-screen pb-16">
-  <div class="max-w-5xl mx-auto px-4 pt-6 sm:pt-8">
-    <!-- Header -->
-    <header class="mb-5">
-      <div class="flex flex-wrap items-start justify-between gap-4">
-        <div>
-          <div class="flex items-center gap-2.5">
-            <span class="px-2.5 py-0.5 rounded-full text-xs font-bold text-white" style="background: var(--accent);" id="yearBadge">2027</span>
-            <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight" id="tripTitle">神戶旅手帖</h1>
-            <button onclick="editTripMeta()" class="text-xs px-2 py-1 rounded-full hover:bg-amber-100 text-stone-500" title="編輯主題與日期">
-              <i class="fa-solid fa-pen"></i>
-            </button>
-          </div>
-          <p class="text-sm mt-1" style="color: var(--muted);" id="tripSubtitle">01/10 (日) – 01/16 (六) ・ 日本神戶 7 日深度旅遊</p>
+<body class="min-h-screen">
+  <!-- 頂部固定導覽列 -->
+  <header class="sticky top-0 z-30 bg-card/95 backdrop-blur-md border-b border-dashed border-dashed-theme">
+    <div class="max-w-3xl lg:max-w-5xl mx-auto px-3.5 py-2.5 flex items-center justify-between gap-2">
+      <div class="min-w-0 cursor-pointer group" onclick="openEditTripHeaderModal()" title="點擊編輯旅遊主題">
+        <div class="flex items-center gap-1.5">
+          <span id="header-badge" class="px-2 py-0.5 rounded-full text-[10px] font-black bg-accent text-white shrink-0">2027</span>
+          <h1 id="header-title" class="text-base sm:text-lg font-black truncate group-hover:text-accent transition">神戶旅手帖</h1>
+          <i class="fa-solid fa-pen text-[10px] text-muted opacity-60 group-hover:opacity-100"></i>
         </div>
-
-        <div class="flex items-center gap-2">
-          <span class="px-3 py-1.5 rounded-full text-xs font-medium bg-white border border-stone-200 flex items-center gap-1.5 shadow-sm">
-            <i class="fa-solid fa-palette" style="color: var(--accent);"></i> 昭和復古和紙
-          </span>
-          <button onclick="exportData()" class="w-9 h-9 rounded-full bg-white border border-stone-200 hover:bg-stone-50 flex items-center justify-center text-stone-600 shadow-sm" title="匯出備份 JSON">
-            <i class="fa-solid fa-download text-xs"></i>
-          </button>
-          <label class="w-9 h-9 rounded-full bg-white border border-stone-200 hover:bg-stone-50 flex items-center justify-center text-stone-600 shadow-sm cursor-pointer" title="匯入備份 JSON">
-            <i class="fa-solid fa-upload text-xs"></i>
-            <input type="file" accept=".json" class="hidden" onchange="importData(event)" />
-          </label>
-        </div>
+        <p id="header-subtitle" class="text-[11px] text-muted font-medium truncate">01/10 (日) – 01/16 (六) ・ 日本神戶 7 日深度旅遊</p>
       </div>
 
-      <!-- Nav Tabs -->
-      <nav class="flex flex-wrap gap-2 mt-5" id="navTabs">
-        <button data-tab="overview" class="tab-btn active px-4 py-2 rounded-full text-sm font-semibold border border-stone-200 bg-white flex items-center gap-1.5">
-          <i class="fa-solid fa-house text-xs"></i> 基本資料
+      <div class="flex items-center gap-1.5 shrink-0">
+        <button onclick="cycleTheme()" class="btn-outline px-2.5 py-1.5 text-[11px] font-bold flex items-center gap-1" title="切換主題色系">
+          <i class="fa-solid fa-palette text-accent"></i>
+          <span id="theme-label" class="hidden sm:inline">昭和復古和紙</span>
         </button>
-        <button data-tab="itinerary" class="tab-btn px-4 py-2 rounded-full text-sm font-semibold border border-stone-200 bg-white flex items-center gap-1.5">
-          <i class="fa-regular fa-calendar text-xs"></i> 每日行程
+        <button onclick="exportDataJSON()" class="btn-outline px-2.5 py-1.5 text-[11px] font-bold" title="匯出 JSON 備份">
+          <i class="fa-solid fa-download"></i>
         </button>
-        <button data-tab="expenses" class="tab-btn px-4 py-2 rounded-full text-sm font-semibold border border-stone-200 bg-white flex items-center gap-1.5">
-          <i class="fa-solid fa-coins text-xs"></i> 支出記帳
+        <button onclick="document.getElementById('import-json-input').click()" class="btn-outline px-2.5 py-1.5 text-[11px] font-bold" title="匯入 JSON 備份">
+          <i class="fa-solid fa-upload"></i>
         </button>
-        <button data-tab="packing" class="tab-btn px-4 py-2 rounded-full text-sm font-semibold border border-stone-200 bg-white flex items-center gap-1.5">
-          <i class="fa-solid fa-suitcase-rolling text-xs"></i> 行李清單
-        </button>
-        <button data-tab="polaroid" class="tab-btn px-4 py-2 rounded-full text-sm font-semibold border border-stone-200 bg-white flex items-center gap-1.5">
-          <i class="fa-solid fa-camera-retro text-xs"></i> 拍立得牆
-        </button>
-      </nav>
-    </header>
+        <input id="import-json-input" type="file" accept="application/json,.json" class="hidden" onchange="importDataJSON(event)" />
+      </div>
+    </div>
 
-    <!-- TAB 1: 基本資料 -->
-    <main id="tab-overview" class="space-y-6">
-      <!-- 旅遊基本資料 -->
-      <section class="washi-card p-5 sm:p-6">
-        <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
-          <h2 class="text-lg font-bold flex items-center gap-2">
-            <i class="fa-solid fa-passport" style="color: var(--accent);"></i> 旅遊基本資料
-          </h2>
-          <div class="flex flex-wrap gap-2">
-            <button onclick="editTripMeta()" class="px-3 py-1.5 rounded-full text-xs font-semibold border border-stone-300 bg-white hover:bg-stone-50">
-              <i class="fa-solid fa-heading mr-1"></i> 編輯主題日期
-            </button>
-            <button onclick="addCompanion()" class="px-3 py-1.5 rounded-full text-xs font-semibold text-white hover:opacity-90" style="background: var(--accent);">
-              <i class="fa-solid fa-user-plus mr-1"></i> 新增旅伴
-            </button>
-          </div>
-        </div>
+    <!-- 桌面版頁籤（5 分頁） -->
+    <nav class="hidden md:flex max-w-5xl mx-auto px-3.5 pb-2.5 gap-2">
+      <button data-tab="info" onclick="switchTab('info')" class="desktop-nav-btn btn-outline px-3.5 py-1.5 text-xs font-bold">
+        🏠 基本資料
+      </button>
+      <button data-tab="itinerary" onclick="switchTab('itinerary')" class="desktop-nav-btn btn-outline px-3.5 py-1.5 text-xs font-bold">
+        📅 每日行程
+      </button>
+      <button data-tab="finance" onclick="switchTab('finance')" class="desktop-nav-btn btn-outline px-3.5 py-1.5 text-xs font-bold">
+        💰 支出記帳
+      </button>
+      <button data-tab="packing" onclick="switchTab('packing')" class="desktop-nav-btn btn-outline px-3.5 py-1.5 text-xs font-bold">
+        🧳 行李清單
+      </button>
+      <button data-tab="gallery" onclick="switchTab('gallery')" class="desktop-nav-btn btn-outline px-3.5 py-1.5 text-xs font-bold">
+        📸 拍立得牆
+      </button>
+    </nav>
+  </header>
 
-        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-4">
-          <div class="p-3.5 rounded-xl" style="background: var(--chip-bg);">
-            <div class="text-xs mb-1" style="color: var(--muted);">出發日期</div>
-            <div class="font-bold text-base" id="startDateText">2027/01/10</div>
-          </div>
-          <div class="p-3.5 rounded-xl" style="background: var(--chip-bg);">
-            <div class="text-xs mb-1" style="color: var(--muted);">回程日期</div>
-            <div class="font-bold text-base" id="endDateText">2027/01/16</div>
-          </div>
-          <div class="p-3.5 rounded-xl" style="background: var(--chip-bg);">
-            <div class="text-xs mb-1" style="color: var(--muted);">旅遊人數</div>
-            <div class="font-bold text-base"><span id="companionCount">2</span> 位</div>
-          </div>
-          <div class="p-3.5 rounded-xl" style="background: var(--chip-bg);">
-            <div class="text-xs mb-1" style="color: var(--muted);">總天數</div>
-            <div class="font-bold text-base"><span id="totalDays">7</span> 天</div>
-          </div>
-        </div>
-
-        <div class="p-4 rounded-xl border border-stone-200 bg-white mb-3">
-          <div class="text-xs mb-2.5" style="color: var(--muted);">旅伴名單（支援編輯／刪除，自動連動 AA 結算平均分攤）</div>
-          <div class="flex flex-wrap gap-2" id="companionList"></div>
-        </div>
-
-        <div class="p-4 rounded-xl border border-dashed border-stone-300 bg-stone-50/70 flex items-start justify-between gap-3">
-          <p class="text-sm leading-relaxed" id="tripMemo"></p>
-          <button onclick="editMemo()" class="w-8 h-8 rounded-full bg-white border border-stone-200 shrink-0 flex items-center justify-center text-stone-500 hover:bg-stone-100" title="編輯提醒">
-            <i class="fa-solid fa-pen text-xs"></i>
-          </button>
-        </div>
-      </section>
-
-      <!-- 每日行程總表 -->
-      <section class="washi-card p-5 sm:p-6">
-        <div class="flex flex-wrap items-center justify-between gap-3 mb-1">
-          <div class="flex items-center gap-2">
-            <h2 class="text-lg font-bold flex items-center gap-2">
-              <i class="fa-solid fa-list-ul" style="color: var(--accent);"></i> 每日行程總表
-            </h2>
-            <span class="px-2 py-0.5 rounded-full text-[11px] font-bold" style="background: var(--mint-bg); color: var(--mint-ink);">自動同步</span>
-          </div>
-          <button onclick="switchTab('itinerary')" class="px-3 py-1.5 rounded-full text-xs font-semibold border border-stone-300 bg-white hover:bg-stone-50">
-            <i class="fa-solid fa-arrow-right mr-1"></i> 前往每日行程
-          </button>
-        </div>
-        <p class="text-xs mb-4" style="color: var(--muted);">依日期排序，點擊任一日可跳轉至每日行程。</p>
-        <div class="space-y-3" id="summaryList"></div>
-      </section>
-
-      <!-- 航班資訊 -->
-      <section class="washi-card p-5 sm:p-6">
-        <div class="flex items-center justify-between mb-4">
-          <h2 class="text-lg font-bold flex items-center gap-2">
-            <i class="fa-solid fa-plane-departure" style="color: var(--accent);"></i> 航班資訊
-          </h2>
-          <button onclick="addFlight()" class="px-3 py-1.5 rounded-full text-xs font-semibold border border-stone-300 bg-white hover:bg-stone-50">
-            + 新增航班
-          </button>
-        </div>
-        <div class="space-y-3" id="flightList"></div>
-      </section>
-
-      <!-- 住宿資訊 -->
-      <section class="washi-card p-5 sm:p-6">
-        <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
-          <h2 class="text-lg font-bold flex items-center gap-2">
-            <i class="fa-solid fa-hotel" style="color: var(--accent);"></i> 住宿資訊（總價自動同步至支出統計）
-          </h2>
-          <button onclick="addHotel()" class="px-3 py-1.5 rounded-full text-xs font-semibold border border-stone-300 bg-white hover:bg-stone-50">
-            + 新增住宿
-          </button>
-        </div>
-        <div class="space-y-3" id="hotelList"></div>
-      </section>
-    </main>
-
-    <!-- TAB 2: 每日行程 -->
-    <main id="tab-itinerary" class="hidden space-y-5">
-      <div class="flex flex-wrap gap-2" id="daySelector"></div>
-      <section class="washi-card p-5 sm:p-6" id="dayDetailCard"></section>
-    </main>
-
-    <!-- TAB 3: 支出記帳 -->
-    <main id="tab-expenses" class="hidden space-y-5">
-      <section class="washi-card p-5 sm:p-6">
-        <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
-          <h2 class="text-lg font-bold flex items-center gap-2">
-            <i class="fa-solid fa-coins" style="color: var(--accent);"></i> 支出記帳與 AA 結算
-          </h2>
-          <button onclick="addExpense()" class="px-3 py-1.5 rounded-full text-xs font-semibold text-white" style="background: var(--accent);">
-            + 新增支出
-          </button>
-        </div>
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-5" id="expenseSummaryCards"></div>
-        <div class="overflow-x-auto">
-          <table class="w-full text-sm text-left border-collapse">
-            <thead>
-              <tr class="border-b border-stone-200 text-xs" style="color: var(--muted);">
-                <th class="py-2 pr-3">項目</th>
-                <th class="py-2 pr-3">分類</th>
-                <th class="py-2 pr-3">付款人</th>
-                <th class="py-2 pr-3 text-right">金額 (¥)</th>
-                <th class="py-2 text-right">操作</th>
-              </tr>
-            </thead>
-            <tbody id="expenseTableBody"></tbody>
-          </table>
-        </div>
-      </section>
-    </main>
-
-    <!-- TAB 4: 行李清單 -->
-    <main id="tab-packing" class="hidden space-y-5">
-      <section class="washi-card p-5 sm:p-6">
-        <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
-          <h2 class="text-lg font-bold flex items-center gap-2">
-            <i class="fa-solid fa-suitcase-rolling" style="color: var(--accent);"></i> 行李清單
-          </h2>
-          <button onclick="addPackingItem()" class="px-3 py-1.5 rounded-full text-xs font-semibold text-white" style="background: var(--accent);">
-            + 新增物品
-          </button>
-        </div>
-        <div class="text-xs mb-3" style="color: var(--muted);" id="packingProgress"></div>
-        <div class="space-y-2" id="packingList"></div>
-      </section>
-    </main>
-
-    <!-- TAB 5: 拍立得牆 -->
-    <main id="tab-polaroid" class="hidden space-y-5">
-      <section class="washi-card p-5 sm:p-6">
-        <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
-          <h2 class="text-lg font-bold flex items-center gap-2">
-            <i class="fa-solid fa-camera-retro" style="color: var(--accent);"></i> 拍立得牆
-          </h2>
-          <label class="px-3 py-1.5 rounded-full text-xs font-semibold text-white cursor-pointer" style="background: var(--accent);">
-            + 上傳照片
-            <input type="file" accept="image/*" class="hidden" onchange="addPolaroid(event)" />
-          </label>
-        </div>
-        <p class="text-xs mb-4" style="color: var(--muted);">照片會保存在瀏覽器本地端（建議上傳較小圖片）。</p>
-        <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4" id="polaroidGrid"></div>
-      </section>
-    </main>
-  </div>
-
-  <script>
-    const STORAGE_KEY = 'kobe_travel_handbook_2027_v1';
-
-    const DEFAULT_DATA = {
-      title: '神戶旅手帖',
-      subtitle: '01/10 (日) – 01/16 (六) ・ 日本神戶 7 日深度旅遊',
-      year: '2027',
-      startDate: '2027/01/10',
-      endDate: '2027/01/16',
-      companions: ['我', '旅伴A'],
-      memo: '1 月神戶與德島海風偏冷，建議採洋蔥式穿搭＋防風外套。Day 3 鳴門漩渦請提前查詢「渦の予報」確認大潮時刻。',
-      days: [
-        {
-          day: 1, date: '2027/01/10', hotel: '神戶三宮雷姆+飯店',
-          spots: [
-            { time: '14:00', name: '神戶三宮雷姆+飯店（寄放行李／入住）', note: '關西機場搭利木津巴士直達神戶三宮。' },
-            { time: '16:30', name: '摩耶山掬星台（千萬美元夜景）', note: '搭乘摩耶View Line 纜車上山，山頂溫度偏低注意保暖。' }
-          ]
-        },
-        {
-          day: 2, date: '2027/01/11', hotel: '神戶三宮雷姆+飯店',
-          spots: [
-            { time: '09:30', name: '姬路城（白鷺城）', note: 'JR 新快速從三宮直達姬路約 40 分鐘。' },
-            { time: '12:00', name: '好古園', note: '就在姬路城西側，可買聯票。' },
-            { time: '15:30', name: '垂水瑪林匹亞神戶 Outlet', note: '回程順路逛街看明石海峽大橋日落。' }
-          ]
-        },
-        {
-          day: 3, date: '2027/01/12', hotel: '神戶三宮雷姆+飯店',
-          spots: [
-            { time: '10:30', name: '旋渦觀光遊船 Wonder 鳴門號', note: '建議先查大潮時間預約班次。' },
-            { time: '13:30', name: '鳴門公園展望台（大鳴門橋）', note: '可連同渦之道步道一併安排。' }
-          ]
-        },
-        {
-          day: 4, date: '2027/01/13', hotel: '神戶東方飯店',
-          spots: [
-            { time: '10:00', name: '倉敷美觀地區', note: '白壁土藏老街與倉敷川散步。' },
-            { time: '14:00', name: '岡山後樂園', note: '日本三大名園之一。' },
-            { time: '15:30', name: '岡山城（烏城）', note: '過月見橋即可抵達。' }
-          ]
-        },
-        {
-          day: 5, date: '2027/01/14', hotel: '神戶東方飯店',
-          spots: [
-            { time: '10:00', name: '有馬溫泉（金之湯・銀之湯・湯本坂老街）', note: '必吃碳酸煎餅與有馬汽水。' },
-            { time: '14:30', name: '六甲山花園展望台', note: '搭有馬纜車接六甲山上巴士。' },
-            { time: '17:00', name: '六甲山天覽台（夜景）', note: '下山返回市區。' },
-            { time: '19:30', name: '神戶東方飯店', note: '休息整理。' }
-          ]
-        },
-        {
-          day: 6, date: '2027/01/15', hotel: '神戶東方飯店',
-          spots: [
-            { time: '09:30', name: '淡路夢舞台（安藤忠雄建築）', note: '百段苑與海之教堂。' },
-            { time: '13:00', name: '二次元之森', note: '預留 2-3 小時體驗設施。' },
-            { time: '16:30', name: '野島學校（西海岸日落）', note: '瀨戶內海夕陽景觀。' }
-          ]
-        },
-        {
-          day: 7, date: '2027/01/16', hotel: '溫暖的家',
-          spots: [
-            { time: '09:30', name: '北野異人館街', note: '風見雞之館與星巴克北野物語館。' },
-            { time: '14:00', name: '神戶機場第二航廈 (UKB)', note: '搭 Port Liner 約 18 分鐘直達，準備報到返台。' }
-          ]
-        }
-      ],
-      flights: [
-        { label: '去程・2027/01/10 (日)', airline: '長榮航空 EVA Air', code: 'BR132', depTime: '08:30', depAirport: 'TPE 桃園 T2', arrTime: '12:00', arrAirport: 'KIX 關西 T1' },
-        { label: '回程・2027/01/16 (六)', airline: '長榮航空 EVA Air', code: 'BR131', depTime: '16:15', depAirport: 'UKB 神戶 T2', arrTime: '18:30', arrAirport: 'TPE 桃園 T2' }
-      ],
-      hotels: [
-        { range: '01/10 – 01/13', nights: 3, name: '神戶三宮雷姆+飯店 (remm Plus)', checkin: '14:00', checkout: '12:00', price: 48000, address: '兵庫縣神戶市中央區加納町4-2-1' },
-        { range: '01/13 – 01/16', nights: 3, name: '神戶東方飯店 (Kobe Oriental Hotel)', checkin: '15:00', checkout: '12:00', price: 66000, address: '兵庫縣神戶市中央區京町25' }
-      ],
-      expenses: [
-        { item: '新幹線／交通預估', category: '交通', payer: '我', amount: 18000 }
-      ],
-      packing: [
-        { text: '護照（效期 6 個月以上）', checked: true },
-        { text: 'Visit Japan Web QR Code', checked: false },
-        { text: '防風外套與發熱衣（洋蔥式穿搭）', checked: false },
-        { text: '行動電源與 Type-C 充電線', checked: false },
-        { text: '日圓現金與高回饋信用卡', checked: false }
-      ],
-      polaroids: []
-    };
-
-    let state = loadState();
-    let activeDayIndex = 0;
-
-    function loadState() {
-      try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        return raw ? JSON.parse(raw) : JSON.parse(JSON.stringify(DEFAULT_DATA));
-      } catch {
-        return JSON.parse(JSON.stringify(DEFAULT_DATA));
-      }
-    }
-
-    function saveState() {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-      renderAll();
-    }
-
-    function calcDays(start, end) {
-      const s = new Date(start.replace(/\//g, '-'));
-      const e = new Date(end.replace(/\//g, '-'));
-      const diff = Math.round((e - s) / 86400000) + 1;
-      return isNaN(diff) || diff < 1 ? state.days.length : diff;
-    }
-
-    function switchTab(tab) {
-      document.querySelectorAll('.tab-btn').forEach(btn => {
-        btn.classList.toggle('active', btn.dataset.tab === tab);
-      });
-      ['overview', 'itinerary', 'expenses', 'packing', 'polaroid'].forEach(id => {
-        document.getElementById('tab-' + id).classList.toggle('hidden', id !== tab);
-      });
-    }
-
-    document.querySelectorAll('.tab-btn').forEach(btn => {
-      btn.addEventListener('click', () => switchTab(btn.dataset.tab));
-    });
-
-    function renderAll() {
-      document.getElementById('yearBadge').textContent = state.year;
-      document.getElementById('tripTitle').textContent = state.title;
-      document.getElementById('tripSubtitle').textContent = state.subtitle;
-      document.getElementById('startDateText').textContent = state.startDate;
-      document.getElementById('endDateText').textContent = state.endDate;
-      document.getElementById('companionCount').textContent = state.companions.length;
-      document.getElementById('totalDays').textContent = calcDays(state.startDate, state.endDate);
-      document.getElementById('tripMemo').textContent = state.memo;
-
-      renderCompanions();
-      renderSummary();
-      renderFlights();
-      renderHotels();
-      renderItinerary();
-      renderExpenses();
-      renderPacking();
-      renderPolaroids();
-    }
-
-    function renderCompanions() {
-      const el = document.getElementById('companionList');
-      el.innerHTML = state.companions.map((name, i) => `
-        <span class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full text-sm font-medium border border-stone-200 bg-stone-50">
-          ${name}
-          <button onclick="editCompanion(${i})" class="text-stone-400 hover:text-stone-700"><i class="fa-solid fa-pen text-[11px]"></i></button>
-          <button onclick="removeCompanion(${i})" class="text-stone-400 hover:text-red-500"><i class="fa-solid fa-xmark text-xs"></i></button>
-        </span>
-      `).join('');
-    }
-
-    function renderSummary() {
-      const el = document.getElementById('summaryList');
-      el.innerHTML = state.days.map((d, idx) => `
-        <div onclick="activeDayIndex=${idx}; switchTab('itinerary'); renderItinerary();" class="p-4 rounded-xl border border-stone-200 bg-white hover:border-amber-400 transition cursor-pointer">
-          <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
-            <span class="font-bold text-sm" style="color: var(--accent);">Day ${d.day} ・ ${d.date}</span>
-            <span class="text-xs px-2.5 py-1 rounded-full bg-stone-100 text-stone-600">
-              <i class="fa-solid fa-hotel mr-1"></i>${d.hotel}
-            </span>
-          </div>
-          <div class="flex flex-wrap gap-2">
-            ${d.spots.map(s => `<span class="day-pill px-3 py-1.5 text-xs font-medium">${s.name}</span>`).join('')}
-          </div>
-        </div>
-      `).join('');
-    }
-
-    function renderFlights() {
-      const el = document.getElementById('flightList');
-      el.innerHTML = state.flights.map((f, i) => `
-        <div class="p-4 rounded-xl border border-stone-200 bg-white">
-          <div class="flex items-center justify-between mb-2">
-            <span class="text-xs font-bold px-2.5 py-0.5 rounded-full" style="background: var(--accent-soft); color: var(--accent);">${f.label}</span>
-            <div class="flex gap-2 text-stone-400 text-xs">
-              <button onclick="deleteFlight(${i})" class="hover:text-red-500"><i class="fa-solid fa-trash"></i></button>
-            </div>
-          </div>
-          <div class="flex flex-wrap items-center justify-between gap-3">
-            <div class="text-sm font-semibold">${f.airline} <span class="text-stone-500 font-normal ml-1">${f.code}</span></div>
-            <div class="flex items-center gap-3 text-sm">
-              <div><strong>${f.depTime}</strong> <span class="text-xs text-stone-500">${f.depAirport}</span></div>
-              <i class="fa-solid fa-right-long text-stone-400"></i>
-              <div><strong>${f.arrTime}</strong> <span class="text-xs text-stone-500">${f.arrAirport}</span></div>
-            </div>
-          </div>
-        </div>
-      `).join('');
-    }
-
-    function renderHotels() {
-      const el = document.getElementById('hotelList');
-      el.innerHTML = state.hotels.map((h, i) => `
-        <div class="p-4 rounded-xl border border-stone-200 bg-white">
-          <div class="flex flex-wrap items-center justify-between gap-2 mb-1.5">
-            <div class="flex flex-wrap items-center gap-2">
-              <span class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-stone-100 text-stone-700">${h.range} (${h.nights}晚)</span>
-              <span class="font-bold text-sm">${h.name}</span>
-            </div>
-            <button onclick="deleteHotel(${i})" class="text-stone-400 hover:text-red-500 text-xs"><i class="fa-solid fa-trash"></i></button>
-          </div>
-          <div class="text-xs text-stone-500 space-y-1">
-            <div>Check-in ${h.checkin} / Check-out${h.checkout} ・ <strong class="text-stone-700">總價估算：¥${Number(h.price).toLocaleString()}</strong></div>
-            <div><i class="fa-solid fa-location-dot mr-1" style="color: var(--accent);"></i>${h.address}</div>
-          </div>
-        </div>
-      `).join('');
-    }
-
-    function renderItinerary() {
-      const selector = document.getElementById('daySelector');
-      selector.innerHTML = state.days.map((d, i) => `
-        <button onclick="activeDayIndex=${i}; renderItinerary();" class="px-3.5 py-1.5 rounded-full text-xs font-bold border transition ${i === activeDayIndex ? 'text-white border-transparent' : 'bg-white border-stone-200 text-stone-600'}" style="${i === activeDayIndex ? 'background: var(--accent);' : ''}">
-          Day ${d.day} (${d.date.slice(5)})
-        </button>
-      `).join('');
-
-      const d = state.days[activeDayIndex];
-      const card = document.getElementById('dayDetailCard');
-      card.innerHTML = `
-        <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
-          <div>
-            <h2 class="text-lg font-bold">Day ${d.day} ・ ${d.date}</h2>
-            <p class="text-xs text-stone-500 mt-0.5"><i class="fa-solid fa-hotel mr-1"></i>住宿：${d.hotel}</p>
-          </div>
-          <button onclick="addSpot(${activeDayIndex})" class="px-3 py-1.5 rounded-full text-xs font-semibold text-white" style="background: var(--accent);">
-            + 新增景點
-          </button>
-        </div>
-        <div class="space-y-3 border-l-2 border-stone-200 pl-4 ml-2">
-          ${d.spots.map((s, si) => `
-            <div class="relative p-3.5 rounded-xl bg-white border border-stone-200">
-              <span class="absolute -left-[23px] top-4 w-3 h-3 rounded-full border-2 border-white" style="background: var(--accent);"></span>
-              <div class="flex items-start justify-between gap-2">
-                <div>
-                  <span class="text-xs font-bold px-2 py-0.5 rounded bg-amber-50 text-amber-800 mr-2">${s.time}</span>
-                  <span class="font-bold text-sm">${s.name}</span>
-                  <p class="text-xs text-stone-500 mt-1.5">${s.note || ''}</p>
-                </div>
-                <button onclick="deleteSpot(${activeDayIndex}, ${si})" class="text-stone-400 hover:text-red-500 text-xs"><i class="fa-solid fa-trash"></i></button>
-              </div>
-            </div>
-          `).join('')}
-        </div>
-      `;
-    }
-
-    function renderExpenses() {
-      const hotelTotal = state.hotels.reduce((sum, h) => sum + Number(h.price || 0), 0);
-      const customTotal = state.expenses.reduce((sum, e) => sum + Number(e.amount || 0), 0);
-      const grandTotal = hotelTotal + customTotal;
-      const perPerson = state.companions.length ? Math.round(grandTotal / state.companions.length) : grandTotal;
-
-      document.getElementById('expenseSummaryCards').innerHTML = `
-        <div class="p-4 rounded-xl" style="background: var(--chip-bg);">
-          <div class="text-xs text-stone-500">總支出（含住宿）</div>
-          <div class="text-xl font-extrabold mt-1">¥${grandTotal.toLocaleString()}</div>
-        </div>
-        <div class="p-4 rounded-xl" style="background: var(--accent-soft);">
-          <div class="text-xs" style="color: var(--accent);">每人平均分攤 (${state.companions.length} 位)</div>
-          <div class="text-xl font-extrabold mt-1" style="color: var(--accent);">¥${perPerson.toLocaleString()}</div>
-        </div>
-        <div class="p-4 rounded-xl" style="background: var(--mint-bg);">
-          <div class="text-xs" style="color: var(--mint-ink);">住宿總價（自動同步）</div>
-          <div class="text-xl font-extrabold mt-1" style="color: var(--mint-ink);">¥${hotelTotal.toLocaleString()}</div>
-        </div>
-      `;
-
-      const rows = [
-        ...state.hotels.map(h => `
-          <tr class="border-b border-stone-100 bg-stone-50/60">
-            <td class="py-2.5 pr-3 font-medium">${h.name}</td>
-            <td class="py-2.5 pr-3"><span class="text-xs px-2 py-0.5 rounded bg-emerald-50 text-emerald-700">住宿(同步)</span></td>
-            <td class="py-2.5 pr-3 text-stone-500">共同</td>
-            <td class="py-2.5 pr-3 text-right font-semibold">¥${Number(h.price).toLocaleString()}</td>
-            <td class="py-2.5 text-right text-xs text-stone-400">至基本資料編輯</td>
-          </tr>
-        `),
-        ...state.expenses.map((e, i) => `
-          <tr class="border-b border-stone-100">
-            <td class="py-2.5 pr-3 font-medium">${e.item}</td>
-            <td class="py-2.5 pr-3"><span class="text-xs px-2 py-0.5 rounded bg-stone-100 text-stone-600">${e.category}</span></td>
-            <td class="py-2.5 pr-3">${e.payer}</td>
-            <td class="py-2.5 pr-3 text-right font-semibold">¥${Number(e.amount).toLocaleString()}</td>
-            <td class="py-2.5 text-right"><button onclick="deleteExpense(${i})" class="text-stone-400 hover:text-red-500 text-xs"><i class="fa-solid fa-trash"></i></button></td>
-          </tr>
-        `)
-      ];
-      document.getElementById('expenseTableBody').innerHTML = rows.join('');
-    }
-
-    function renderPacking() {
-      const done = state.packing.filter(p => p.checked).length;
-      document.getElementById('packingProgress').textContent = `已完成 ${done} /${state.packing.length} 項`;
-      document.getElementById('packingList').innerHTML = state.packing.map((p, i) => `
-        <div class="flex items-center justify-between p-3 rounded-xl border border-stone-200 bg-white">
-          <label class="flex items-center gap-3 cursor-pointer flex-1">
-            <input type="checkbox" ${p.checked ? 'checked' : ''} onchange="togglePacking(${i})" class="w-4 h-4 accent-orange-700" />
-            <span class="text-sm ${p.checked ? 'line-through text-stone-400' : ''}">${p.text}</span>
-          </label>
-          <button onclick="deletePacking(${i})" class="text-stone-400 hover:text-red-500 text-xs"><i class="fa-solid fa-trash"></i></button>
-        </div>
-      `).join('');
-    }
-
-    function renderPolaroids() {
-      const el = document.getElementById('polaroidGrid');
-      if (!state.polaroids.length) {
-        el.innerHTML = `<div class="col-span-full text-center py-10 text-sm text-stone-400 border border-dashed border-stone-300 rounded-xl">尚未上傳照片，點擊右上角「+ 上傳照片」開始建立你的拍立得牆。</div>`;
-        return;
-      }
-      el.innerHTML = state.polaroids.map((p, i) => `
-        <div class="bg-white p
+  <main class="max-w-3xl lg:max-w-5xl
