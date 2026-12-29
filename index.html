@@ -244,4 +244,2031 @@
     </nav>
   </header>
 
-  <main class="max-w-3xl lg:max-w-5xl
+  <main class="max-w-3xl lg:max-w-5xl mx-auto px-3 sm:px-4 pt-4 space-y-4">
+    <!-- ==================== 分頁 1：基本資料（含直向每日行程總表） ==================== -->
+    <section id="tab-info" class="tab-panel hidden space-y-4">
+      <!-- 旅遊主題與旅伴 -->
+      <div class="notebook-card p-4 sm:p-5">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+          <h2 class="text-base font-black flex items-center gap-2">
+            <i class="fa-solid fa-passport text-accent"></i>旅遊基本資料
+          </h2>
+          <div class="flex flex-wrap gap-1.5">
+            <button onclick="openEditTripHeaderModal()" class="btn-outline px-3 py-1 text-xs font-bold">
+              <i class="fa-solid fa-heading mr-1"></i>編輯主題日期
+            </button>
+            <button onclick="openAddCompanionModal()" class="btn-primary px-3 py-1 text-xs font-bold">
+              <i class="fa-solid fa-user-plus mr-1"></i>新增旅伴
+            </button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs mb-3">
+          <div class="bg-badge rounded-xl p-2.5"><span class="text-muted block">出發日期</span><strong id="info-start-date" class="font-black text-sm">2027/01/10</strong></div>
+          <div class="bg-badge rounded-xl p-2.5"><span class="text-muted block">回程日期</span><strong id="info-end-date" class="font-black text-sm">2027/01/16</strong></div>
+          <div class="bg-badge rounded-xl p-2.5"><span class="text-muted block">旅遊人數</span><strong id="info-adults" class="font-black text-sm">2</strong> 位</div>
+          <div class="bg-badge rounded-xl p-2.5"><span class="text-muted block">總天數</span><strong id="info-days-count" class="font-black text-sm">7</strong> 天</div>
+        </div>
+
+        <!-- 旅伴管理（連動 AA 結算） -->
+        <div class="bg-soft rounded-xl p-3 border border-theme mb-3">
+          <div class="text-[11px] font-bold text-muted mb-2">旅伴名單（支援編輯／刪除／排序，自動連動 AA 結算平均分攤）</div>
+          <div id="companions-list" class="flex flex-wrap gap-2"></div>
+        </div>
+
+        <div class="flex items-start justify-between gap-2 bg-soft rounded-xl p-3 border border-dashed border-dashed-theme">
+          <p id="info-note" class="text-xs leading-relaxed flex-1"></p>
+          <button onclick="openEditNoteModal()" class="icon-btn shrink-0" title="編輯旅程備註"><i class="fa-solid fa-pen"></i></button>
+        </div>
+      </div>
+
+      <!-- 每日行程總表（依日期排序、直向簡潔卡片列表、僅顯示日期/景點清單/當日住宿） -->
+      <div class="notebook-card p-4 sm:p-5">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+          <div>
+            <h3 class="text-sm font-black flex items-center gap-2">
+              <i class="fa-solid fa-table-list text-tertiary"></i>每日行程總表
+              <span class="px-2 py-0.5 rounded-full text-[10px] font-black bg-emerald-100 text-emerald-800">自動同步</span>
+            </h3>
+            <p class="text-[11px] text-muted mt-0.5">依日期排序，點擊任一日可跳轉至每日行程。</p>
+          </div>
+          <button onclick="switchTab('itinerary')" class="btn-outline px-3 py-1 text-xs font-bold">
+            <i class="fa-solid fa-arrow-right mr-1"></i>前往每日行程
+          </button>
+        </div>
+        <div id="overview-list-container" class="space-y-2.5"></div>
+      </div>
+
+      <!-- 航班資訊 -->
+      <div class="notebook-card p-4 sm:p-5">
+        <div class="flex items-center justify-between mb-3">
+          <h3 class="text-sm font-black flex items-center gap-2">
+            <i class="fa-solid fa-plane-departure text-accent"></i>航班資訊
+          </h3>
+          <button onclick="openFlightModal()" class="btn-primary px-3 py-1 text-xs font-bold">
+            <i class="fa-solid fa-plus mr-1"></i>新增航班
+          </button>
+        </div>
+        <div id="flights-container" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+      </div>
+
+      <!-- 住宿資訊 -->
+      <div class="notebook-card p-4 sm:p-5">
+        <div class="flex items-center justify-between mb-3">
+          <h3 class="text-sm font-black flex items-center gap-2">
+            <i class="fa-solid fa-hotel text-secondary"></i>住宿資訊（總價自動同步至支出統計）
+          </h3>
+          <button onclick="openHotelModal()" class="btn-primary px-3 py-1 text-xs font-bold">
+            <i class="fa-solid fa-plus mr-1"></i>新增住宿
+          </button>
+        </div>
+        <div id="hotels-container" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+      </div>
+    </section>
+
+    <!-- ==================== 分頁 2：每日行程管理 ==================== -->
+    <section id="tab-itinerary" class="tab-panel space-y-3.5">
+      <!-- 天數切換與管理列 -->
+      <div class="flex items-center gap-2">
+        <div id="day-selector" class="flex gap-1.5 overflow-x-auto no-scrollbar pb-1 flex-1"></div>
+        <button onclick="openAddDayModal()" class="btn-primary px-3 py-1.5 text-xs font-bold shrink-0" title="新增一天">
+          <i class="fa-solid fa-plus mr-1"></i>天數
+        </button>
+      </div>
+
+      <!-- 當日標題、管理按鈕與住宿列 -->
+      <div class="notebook-card p-3.5 sm:p-4 space-y-2">
+        <div class="flex flex-wrap items-start justify-between gap-2">
+          <div class="min-w-0">
+            <h2 id="current-day-title" class="text-base sm:text-lg font-black text-accent leading-snug"></h2>
+            <div class="flex flex-wrap items-center gap-2 mt-1 text-xs font-bold">
+              <span id="current-day-hotel"></span>
+              <span id="current-day-budget" class="px-2.5 py-0.5 rounded-full bg-badge text-main text-[11px] font-black"></span>
+            </div>
+          </div>
+          <div class="flex flex-wrap items-center gap-1">
+            <button onclick="moveCurrentDay(-1)" class="icon-btn" title="前移一天"><i class="fa-solid fa-arrow-left"></i></button>
+            <button onclick="moveCurrentDay(1)" class="icon-btn" title="後移一天"><i class="fa-solid fa-arrow-right"></i></button>
+            <button onclick="openEditDayModal()" class="icon-btn" title="編輯本日資訊"><i class="fa-solid fa-pen"></i></button>
+            <button onclick="duplicateCurrentDay()" class="icon-btn" title="複製本日"><i class="fa-solid fa-copy"></i></button>
+            <button onclick="deleteCurrentDay()" class="icon-btn text-rose-600" title="刪除本日"><i class="fa-solid fa-trash-can"></i></button>
+          </div>
+        </div>
+        <div class="flex flex-wrap items-center gap-1.5 pt-2 border-t border-dashed border-dashed-theme">
+          <button onclick="openAddSpotModal()" class="btn-primary px-3 py-1 text-xs font-bold">
+            <i class="fa-solid fa-plus mr-1"></i>新增景點
+          </button>
+          <button onclick="resetDayDelays()" class="btn-outline px-3 py-1 text-xs font-bold">
+            <i class="fa-solid fa-rotate-left mr-1"></i>重置本日延遲
+          </button>
+        </div>
+      </div>
+
+      <!-- 景點時間軸卡片清單 -->
+      <div id="itinerary-list" class="space-y-4"></div>
+    </section>
+
+    <!-- ==================== 分頁 3：支出與記帳整合頁 ==================== -->
+    <section id="tab-finance" class="tab-panel hidden space-y-4">
+      <div class="notebook-card p-4 sm:p-5 space-y-3.5">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <h2 class="text-base font-black flex items-center gap-2">
+            <i class="fa-solid fa-coins text-tertiary"></i>支出與記帳整合中心
+          </h2>
+          <div class="flex flex-wrap items-center gap-2">
+            <div class="flex items-center gap-1.5 text-xs bg-badge px-3 py-1.5 rounded-full">
+              <span class="font-bold text-muted">1 JPY =</span>
+              <input id="exchange-rate-input" type="number" step="0.001" min="0.01" class="w-16 bg-white border border-theme rounded-lg px-1.5 py-0.5 text-center font-black" />
+              <span class="font-bold text-muted">TWD</span>
+            </div>
+            <button onclick="openExpenseModal()" class="btn-primary px-3.5 py-1.5 text-xs font-bold">
+              <i class="fa-solid fa-plus mr-1"></i>新增記帳
+            </button>
+          </div>
+        </div>
+
+        <!-- 系統同步開關 -->
+        <label class="flex items-center gap-2 text-xs bg-soft px-3 py-2 rounded-xl border border-theme cursor-pointer">
+          <input id="include-sync-toggle" type="checkbox" class="accent-[var(--accent-primary)] w-4 h-4 shrink-0" onchange="toggleIncludeSync(this.checked)" />
+          <span class="font-bold">將「系統自動同步」之行程交通／門票／住宿預估費用併入總支出與 AA 統計</span>
+        </label>
+
+        <!-- 4 大核心指標 -->
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-2.5">
+          <div class="bg-soft rounded-xl p-3 border border-theme">
+            <span class="text-[11px] text-muted font-bold block">旅程總支出 (TWD)</span>
+            <div id="sum-grand-twd" class="text-lg font-black text-accent mt-0.5">NT$ 0</div>
+            <div id="sum-grand-jpy" class="text-[11px] text-muted">≈ ¥ 0</div>
+          </div>
+          <div class="bg-soft rounded-xl p-3 border border-theme">
+            <span class="text-[11px] text-muted font-bold block">每人平均費用</span>
+            <div id="sum-per-person-twd" class="text-lg font-black text-secondary mt-0.5">NT$ 0</div>
+            <div id="sum-per-person-jpy" class="text-[11px] text-muted">依 2 人平均</div>
+          </div>
+          <div class="bg-soft rounded-xl p-3 border border-theme">
+            <span class="text-[11px] text-muted font-bold block">手動記帳總額</span>
+            <div id="sum-manual-twd" class="text-lg font-black mt-0.5">NT$ 0</div>
+            <div id="sum-manual-count" class="text-[11px] text-muted">0 筆明細</div>
+          </div>
+          <div class="bg-soft rounded-xl p-3 border border-theme">
+            <span class="text-[11px] text-muted font-bold block">系統同步預估</span>
+            <div id="sum-sync-twd" class="text-lg font-black text-tertiary mt-0.5">NT$ 0</div>
+            <div class="text-[11px] text-muted">交通・門票・住宿</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 每日支出長條圖 & 分類支出統計 -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div class="notebook-card p-4 sm:p-5">
+          <h3 class="text-sm font-black mb-3"><i class="fa-solid fa-chart-column text-secondary mr-1.5"></i>每日支出長條圖（TWD）</h3>
+          <div id="daily-bar-chart" class="space-y-2.5 text-xs"></div>
+        </div>
+        <div class="notebook-card p-4 sm:p-5">
+          <h3 class="text-sm font-black mb-3"><i class="fa-solid fa-chart-pie text-accent mr-1.5"></i>6 大分類支出統計（TWD / JPY）</h3>
+          <div id="category-stats-list" class="space-y-2.5 text-xs"></div>
+        </div>
+      </div>
+
+      <!-- AA 分帳結算與最簡轉帳建議 -->
+      <div class="notebook-card p-4 sm:p-5 space-y-3">
+        <h3 class="text-sm font-black"><i class="fa-solid fa-scale-balanced text-accent mr-1.5"></i>AA 分帳結果與最簡轉帳建議</h3>
+        <div id="aa-balance-list" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
+        <div id="aa-transfers-box" class="bg-soft rounded-xl p-3 border border-dashed border-dashed-theme text-xs"></div>
+      </div>
+
+      <!-- 記帳明細（篩選＋新增／編輯／複製／排序／刪除） -->
+      <div class="notebook-card p-4 sm:p-5 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <h3 class="text-sm font-black"><i class="fa-solid fa-receipt text-secondary mr-1.5"></i>記帳明細清單</h3>
+          <div class="flex flex-wrap gap-2">
+            <select id="exp-filter-cat" onchange="renderFinance()" class="px-3 py-1.5 rounded-full text-xs font-bold bg-badge border border-theme">
+              <option value="ALL">全部分類</option>
+              <option value="住宿">住宿</option>
+              <option value="門票">門票</option>
+              <option value="交通">交通</option>
+              <option value="餐費">餐費</option>
+              <option value="機票">機票</option>
+              <option value="其他費用">其他費用</option>
+            </select>
+            <select id="exp-filter-payer" onchange="renderFinance()" class="px-3 py-1.5 rounded-full text-xs font-bold bg-badge border border-theme">
+              <option value="ALL">全部付款人</option>
+            </select>
+          </div>
+        </div>
+        <div id="expenses-list" class="space-y-2.5"></div>
+      </div>
+    </section>
+
+    <!-- ==================== 分頁 4：行李清單（獨立分頁） ==================== -->
+    <section id="tab-packing" class="tab-panel hidden space-y-3.5">
+      <div class="notebook-card p-4 sm:p-5">
+        <div class="flex items-center justify-between gap-2 mb-2">
+          <div>
+            <h2 class="text-base font-black"><i class="fa-solid fa-suitcase-rolling text-secondary mr-1.5"></i>冬季行李準備清單</h2>
+            <p class="text-xs text-muted">1 月神戶氣溫約 1°C～9°C，摩耶山與鳴門海上風大請加強保暖。</p>
+          </div>
+          <button onclick="openPackingModal()" class="btn-primary px-3.5 py-1.5 text-xs font-bold shrink-0">
+            <i class="fa-solid fa-plus mr-1"></i>新增
+          </button>
+        </div>
+        <div class="flex justify-between text-xs font-black mt-3 mb-1">
+          <span id="packing-count">0 / 0 完成</span>
+          <span id="packing-percent" class="text-accent">0%</span>
+        </div>
+        <div class="w-full h-2.5 bg-badge rounded-full overflow-hidden">
+          <div id="packing-bar" class="h-full bg-secondary rounded-full transition-all duration-300" style="width:0%"></div>
+        </div>
+
+        <!-- 分類篩選列 -->
+        <div id="packing-cat-filter" class="flex flex-wrap gap-1.5 mt-3 pt-3 border-t border-dashed border-dashed-theme"></div>
+      </div>
+
+      <div id="packing-container" class="space-y-3"></div>
+    </section>
+
+    <!-- ==================== 分頁 5：拍立得牆（獨立分頁） ==================== -->
+    <section id="tab-gallery" class="tab-panel hidden space-y-3.5">
+      <div class="notebook-card p-4 flex items-center justify-between gap-2">
+        <div>
+          <h2 class="text-base font-black"><i class="fa-solid fa-camera-retro text-accent mr-1.5"></i>打卡拍立得牆</h2>
+          <p class="text-xs text-muted">記錄日期、景點打卡與回憶文字，支援上傳照片即時壓縮預覽。</p>
+        </div>
+        <button onclick="openSpotCardModal()" class="btn-primary px-3.5 py-1.5 text-xs font-bold shrink-0">
+          <i class="fa-solid fa-plus mr-1"></i>新增回憶
+        </button>
+      </div>
+      <div id="spots-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+      <input type="file" id="spot-photo-input" accept="image/*" class="hidden" onchange="handleSpotPhotoUpload(event)" />
+    </section>
+  </main>
+
+  <!-- 手機底部固定 TabBar（5 分頁） -->
+  <nav class="md:hidden fixed bottom-0 left-0 right-0 z-40 bg-card/95 backdrop-blur-md border-t border-theme px-1 pt-1.5 pb-[max(0.45rem,env(safe-area-inset-bottom))]">
+    <div class="grid grid-cols-5 gap-0.5 text-center">
+      <button data-tab="info" onclick="switchTab('info')" class="mobile-nav-btn py-1 text-muted flex flex-col items-center gap-0.5">
+        <span class="text-sm leading-none">🏠</span>
+        <span class="text-[10px] font-bold">基本資料</span>
+      </button>
+      <button data-tab="itinerary" onclick="switchTab('itinerary')" class="mobile-nav-btn py-1 text-muted flex flex-col items-center gap-0.5">
+        <span class="text-sm leading-none">📅</span>
+        <span class="text-[10px] font-bold">每日行程</span>
+      </button>
+      <button data-tab="finance" onclick="switchTab('finance')" class="mobile-nav-btn py-1 text-muted flex flex-col items-center gap-0.5">
+        <span class="text-sm leading-none">💰</span>
+        <span class="text-[10px] font-bold">支出記帳</span>
+      </button>
+      <button data-tab="packing" onclick="switchTab('packing')" class="mobile-nav-btn py-1 text-muted flex flex-col items-center gap-0.5">
+        <span class="text-sm leading-none">🧳</span>
+        <span class="text-[10px] font-bold">行李清單</span>
+      </button>
+      <button data-tab="gallery" onclick="switchTab('gallery')" class="mobile-nav-btn py-1 text-muted flex flex-col items-center gap-0.5">
+        <span class="text-sm leading-none">📸</span>
+        <span class="text-[10px] font-bold">拍立得牆</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- 動態編輯 Modal -->
+  <div id="modal-overlay" onclick="closeModal(event)" class="hidden fixed inset-0 z-50 bg-black/45 backdrop-blur-xs items-center justify-center p-3">
+    <div id="modal-content" class="notebook-card w-full max-w-lg max-h-[88vh] overflow-y-auto p-4 sm:p-5"></div>
+  </div>
+
+  <!-- Toast 提示 -->
+  <div id="toast" class="pointer-events-none fixed top-16 left-1/2 -translate-x-1/2 z-50 opacity-0 transition-opacity duration-300">
+    <div id="toast-msg" class="bg-stone-800/95 text-white text-xs font-bold px-4 py-2 rounded-full shadow-lg flex items-center gap-2 whitespace-nowrap"></div>
+  </div>
+
+  <!-- 轉乘照片全螢幕燈箱 -->
+  <div id="lightbox-overlay" onclick="closeLightbox()" class="hidden fixed inset-0 z-[60] bg-black/85 backdrop-blur-xs items-center justify-center p-4">
+    <div class="max-w-3xl w-full flex flex-col items-center gap-3" onclick="event.stopPropagation()">
+      <img id="lightbox-img" src="" alt="轉乘照片預覽" class="max-h-[75vh] w-auto rounded-xl shadow-2xl object-contain" />
+      <div id="lightbox-caption" class="text-white text-xs sm:text-sm font-bold text-center"></div>
+      <button onclick="closeLightbox()" class="px-4 py-1.5 rounded-full bg-white/90 text-stone-800 text-xs font-black">關閉預覽</button>
+    </div>
+  </div>
+
+  <!-- 隱藏的轉乘照片上傳 input -->
+  <input id="transfer-photo-input" type="file" accept="image/*" class="hidden" onchange="handleTransferPhotoUpload(event)" />
+
+  <script>
+    /* =====================================================================
+       1. 核心常數與防呆工具
+       ===================================================================== */
+    const STORAGE_KEY = 'kobe_handbook_v5_complete';
+    const THEMES = ['washi', 'taisho', 'sakura', 'night'];
+    const THEME_NAMES = { washi: '昭和復古和紙', taisho: '大正靛藍海港', sakura: '京都抹茶櫻花', night: '神戶夜景琥珀' };
+    const EXP_CATEGORIES = ['住宿', '門票', '交通', '餐費', '機票', '其他費用'];
+    const PACKING_CATEGORIES = ['證件與金錢', '冬季保暖衣物', '3C 電子用品', '藥品與個人清潔', '其他'];
+    const TRANSFER_PHOTO_TYPES = ['車站入口', '月台位置', '巴士站牌', '出入口', '轉乘路線'];
+
+    function safeGetStorage(key) {
+      try { return window.localStorage.getItem(key); } catch (e) { return null; }
+    }
+    function safeSetStorage(key, val) {
+      try { window.localStorage.setItem(key, val); return true; } catch (e) { return false; }
+    }
+    function escapeHtml(str = '') {
+      return String(str).replace(/[&<>"']/g, s => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[s]));
+    }
+    function clone(obj) { return JSON.parse(JSON.stringify(obj)); }
+    function parseTime(hhmm) {
+      if (!hhmm || !hhmm.includes(':')) return 0;
+      const [h, m] = hhmm.split(':').map(n => parseInt(n, 10) || 0);
+      return h * 60 + m;
+    }
+    function formatTime(totalMin) {
+      const m = ((Math.round(totalMin) % 1440) + 1440) % 1440;
+      return `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`;
+    }
+    function formatDuration(mins) {
+      const m = Math.max(0, Math.round(mins));
+      if (m < 60) return `${m} 分`;
+      const h = Math.floor(m / 60), rem = m % 60;
+      return rem === 0 ? `${h} 小時` : `${h} 小時 ${rem} 分`;
+    }
+    function mapsSearchUrl(q) { return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(q || '')}`; }
+    function mapsDirUrl(origin, dest, mode = 'transit') {
+      return `https://www.google.com/maps/dir/?api=1&origin=${encodeURIComponent(origin || '')}&destination=${encodeURIComponent(dest || '')}&travelmode=${encodeURIComponent(mode)}`;
+    }
+    function uid(prefix = 'id') { return `${prefix}-${Date.now()}-${Math.floor(Math.random() * 1000)}`; }
+
+    /* =====================================================================
+       2. 預設完整資料 (Day 1 ~ Day 7)
+       ===================================================================== */
+    const DEFAULT_DATA = {
+      theme: 'washi',
+      exchangeRate: 0.215,
+      includeSyncInTotals: false,
+      tripHeader: {
+        badge: '2027',
+        title: '神戶旅手帖',
+        subtitle: '01/10 (日) – 01/16 (六) ・ 日本神戶 7 日深度旅遊',
+        startDate: '2027/01/10',
+        endDate: '2027/01/16'
+      },
+      basicInfo: {
+        companions: ['我', '旅伴A'],
+        note: '1 月神戶與德島海風偏冷，建議採洋蔥式穿搭＋防風外套。Day 3 鳴門漩渦請提前查詢「渦の予報」確認大潮時刻。'
+      },
+      flights: [
+        { id: 'fl-out', type: '去程', date: '2027/01/10 (日)', airline: '長榮航空 EVA Air', flightNo: 'BR132', from: 'TPE 桃園', fromTerm: 'T2', depTime: '08:30', to: 'KIX 關西', toTerm: 'T1', arrTime: '12:00' },
+        { id: 'fl-in', type: '回程', date: '2027/01/16 (六)', airline: '長榮航空 EVA Air', flightNo: 'BR131', from: 'UKB 神戶', fromTerm: 'T2', depTime: '16:15', to: 'TPE 桃園', toTerm: 'T2', arrTime: '18:30' }
+      ],
+      hotels: [
+        { id: 'ht-1', name: '神戶三宮雷姆+飯店 (remm Plus)', dates: '01/10 – 01/13 (3晚)', checkIn: '14:00', checkOut: '12:00', address: '兵庫縣神戶市中央區加納町4-2-1', totalJPY: 48000, nights: 3 },
+        { id: 'ht-2', name: '神戶東方飯店 (Kobe Oriental Hotel)', dates: '01/13 – 01/16 (3晚)', checkIn: '15:00', checkOut: '12:00', address: '兵庫縣神戶市中央區京町25', totalJPY: 66000, nights: 3 }
+      ],
+      days: [
+        {
+          id: 'day-1', date: '2027/01/10', label: '1/10(日) 抵達關西・神戶市區・摩耶山夜景', hotel: '神戶三宮雷姆+飯店',
+          spots: [
+            {
+              id: 'd1-s1', name: '神戶三宮雷姆+飯店（寄放行李／入住）', baseStartTime: '13:15', stayMin: 60, delayMin: 0, delayAction: 'shift',
+              steps: [
+                {
+                  type: 'move', icon: '🚶', label: '步行', from: '關西機場 T1 入境大廳', to: '6號巴士月台', durationMin: 10, cost: 0, badge: '', note: '1F 自動售票機買票或刷 ICOCA', mapsMode: 'walking',
+                  transfer: {
+                    station: '關西機場 第 1 航廈 (KIX T1)',
+                    platform: '1F 抵達大廳 外側 6 號巴士月台',
+                    direction: '往神戶三宮（六甲島方向）',
+                    walkRoute: '領完行李出關後往左側自動門走出航廈，直走即可看到 6 號站牌與自動售票機。',
+                    nextStep: '',
+                    warning: '售票機支援現金與 IC 卡，尖峰時段建議先買票排隊。'
+                  },
+                  photos: []
+                },
+                {
+                  type: 'move', icon: '🚌', label: '利木津巴士（往神戶三宮）', from: '關西國際機場 T1', to: '神戶三宮站', durationMin: 65, cost: 2200, badge: '直達免轉乘', note: '班次約每 20–30 分鐘一班', mapsMode: 'transit',
+                  transfer: {
+                    station: '關西機場 第 1 航廈 → 神戶三宮站',
+                    platform: '1F 6 號巴士月台（抵達三宮站前）',
+                    direction: '往神戶三宮',
+                    walkRoute: '上車前將大件行李交由工作人員放入行李艙並領取號碼牌。',
+                    nextStep: '',
+                    warning: '車程約 65 分鐘，視阪神高速路況可能微幅波動。'
+                  },
+                  photos: []
+                },
+                {
+                  type: 'move', icon: '🚶', label: '步行', from: '神戶三宮巴士站', to: '神戶三宮雷姆+飯店', durationMin: 6, cost: 0, badge: '', note: '直通阪急神戶三宮站東改札口', mapsMode: 'walking',
+                  transfer: {
+                    station: '神戶三宮站',
+                    platform: '阪急神戶三宮站 東改札口 / 2F 連通道',
+                    direction: '往 EKIZO 神戶三宮 / remm Plus',
+                    walkRoute: '下車後往 JR 三ノ宮站中央口方向步行，搭手扶梯上 2F 依指標前往 remm+ 大廳（17F）。',
+                    nextStep: '',
+                    warning: '飯店大廳位於 17F，請搭乘專用高速電梯。'
+                  },
+                  photos: []
+                }
+              ]
+            },
+            {
+              id: 'd1-s2', name: '摩耶山掬星台（千萬美元夜景）', baseStartTime: '15:36', stayMin: 105, delayMin: 0, delayAction: 'shift',
+              steps: [
+                {
+                  type: 'move', icon: '🚌', label: '神戶市巴士 18 號', from: '三宮站前', to: '摩耶纜車站', durationMin: 25, cost: 230, badge: '', note: '可使用 ICOCA 刷卡', mapsMode: 'transit',
+                  transfer: {
+                    station: '三宮站前巴士站',
+                    platform: 'JR 三ノ宮站北側 巴士站（18 系統）',
+                    direction: '往摩耶纜車站（摩耶ケーブル下）',
+                    walkRoute: '從飯店出門過馬路至 JR 三ノ宮站北側公車亭候車。',
+                    nextStep: '',
+                    warning: '後門上車、前門下車刷卡；班次較少請提早 5 分鐘抵達。'
+                  },
+                  photos: []
+                },
+                { type: 'wait', place: '摩耶纜車站', durationMin: 8, note: '購買摩耶 View Line 來回券' },
+                {
+                  type: 'move', icon: '🚆', label: '摩耶登山車＋纜車', from: '摩耶纜車站', to: '星之站（掬星台）', durationMin: 18, cost: 1560, badge: '來回券', note: '1月平日末班較早，請確認當日時刻', mapsMode: 'transit',
+                  transfer: {
+                    station: '摩耶纜車站 → 虹之站 → 星之站',
+                    platform: '登山車月台（需於虹之站轉乘高空纜車）',
+                    direction: '往星之站（掬星台）',
+                    walkRoute: '下車後依人群步行約 2 分鐘至「虹之站」換搭高空纜車。',
+                    nextStep: '',
+                    warning: '山頂入夜後氣溫極低且風大，務必穿戴毛帽與手套；留意下山末班車時間。'
+                  },
+                  photos: []
+                }
+              ]
+            }
+          ]
+        },
+        {
+          id: 'day-2', date: '2027/01/11', label: '1/11(一) 姬路城・好古園・垂水 Outlet', hotel: '神戶三宮雷姆+飯店',
+          spots: [
+            {
+              id: 'd2-s1', name: '姬路城（白鷺城）', baseStartTime: '08:15', stayMin: 135, delayMin: 0, delayAction: 'shift',
+              steps: [
+                {
+                  type: 'move', icon: '🚆', label: 'JR 神戶線 新快速', from: 'JR 三ノ宮站', to: 'JR 姬路站', durationMin: 40, cost: 990, badge: '推薦最快', note: '直達免轉乘', mapsMode: 'transit',
+                  transfer: {
+                    station: 'JR 三ノ宮站',
+                    platform: '3 號或 4 號月台（新快速）',
+                    direction: '往姬路／播州赤穗方向',
+                    walkRoute: '自中央改札口進站，搭手扶梯至 3/4 號月台候車。',
+                    nextStep: '',
+                    warning: '請確認搭乘「新快速」，停靠站少且免加價。'
+                  },
+                  photos: []
+                },
+                { type: 'move', icon: '🚶', label: '步行＋購票入城', from: 'JR 姬路站北口', to: '姬路城大天守', durationMin: 18, cost: 1050, badge: '好古園共通券', note: '天守閣內需脫鞋，建議穿保暖襪', mapsMode: 'walking' }
+              ]
+            },
+            {
+              id: 'd2-s2', name: '好古園', baseStartTime: '11:28', stayMin: 75, delayMin: 0, delayAction: 'shift',
+              steps: [
+                { type: 'move', icon: '🚶', label: '步行', from: '姬路城大手門', to: '好古園入口', durationMin: 8, cost: 0, badge: '', note: '沿護城河步道往西走即達', mapsMode: 'walking' }
+              ]
+            },
+            {
+              id: 'd2-s3', name: '垂水瑪林匹亞神戶 Outlet', baseStartTime: '12:51', stayMin: 240, delayMin: 0, delayAction: 'shift',
+              steps: [
+                { type: 'move', icon: '🚶', label: '步行', from: '好古園', to: 'JR 姬路站', durationMin: 18, cost: 0, badge: '', note: '亦可搭市區循環巴士', mapsMode: 'walking' },
+                {
+                  type: 'move', icon: '🚆', label: 'JR 新快速/快速', from: 'JR 姬路站', to: 'JR 垂水站', durationMin: 35, cost: 860, badge: '', note: '明石海峽大橋旁海景購物中心', mapsMode: 'transit',
+                  transfer: {
+                    station: 'JR 姬路站（需留意停靠站）',
+                    platform: '5 號或 6 號月台（JR 神戶線上行）',
+                    direction: '往明石／三宮／大阪方向',
+                    walkRoute: '若搭「新快速」，請在「西明石站」下車同月台轉乘「快速／普通」往垂水。',
+                    nextStep: '',
+                    warning: '新快速不停靠垂水站！請務必於西明石或舞子留意轉乘。'
+                  },
+                  photos: []
+                },
+                { type: 'move', icon: '🚶', label: '步行', from: 'JR 垂水站西口', to: '瑪林匹亞神戶', durationMin: 9, cost: 0, badge: '', note: '亦有免費接駁巴士', mapsMode: 'walking' }
+              ]
+            }
+          ]
+        },
+        {
+          id: 'day-3', date: '2027/01/12', label: '1/12(二) 鳴門渦潮・鳴門公園展望台', hotel: '神戶三宮雷姆+飯店',
+          spots: [
+            {
+              id: 'd3-s1', name: '旋渦觀光遊船 Wonder 鳴門號', baseStartTime: '07:35', stayMin: 88, delayMin: 0, delayAction: 'shift',
+              steps: [
+                { type: 'move', icon: '🚶', label: '步行', from: '雷姆+飯店', to: '三宮巴士總站(Mint Kobe)', durationMin: 5, cost: 0, badge: '', note: 'MINT 神戶大樓 1F 室內；建議預訂座位', mapsMode: 'walking' },
+                {
+                  type: 'move', icon: '🚌', label: '阿波Express神戶號(往德島)', from: '三宮巴士總站(Mint Kobe)', to: '大塚國際美術館前', durationMin: 82, cost: 3400, badge: '高速巴士', note: '07:40發、09:02抵；往返 ¥6,120(10天有效)', mapsMode: 'transit',
+                  transfer: {
+                    station: '神戶三宮巴士總站 (MINT 神戶 1F)',
+                    platform: '室內候車室（依電子看板指示月台）',
+                    direction: '往鳴門／德島站方向',
+                    walkRoute: '由 JR 三ノ宮站東口對面進入 MINT 神戶 1F 巴士總站。',
+                    nextStep: '',
+                    warning: '建議提前 10 分鐘抵達報到，並先截圖保存車票 QR Code。'
+                  },
+                  photos: []
+                },
+                { type: 'wait', place: '大塚國際美術館前', durationMin: 28, note: '09:02–09:30 為轉乘空檔（買票、休息）' },
+                {
+                  type: 'move', icon: '🚌', label: '18鳴門線巴士', from: '大塚國際美術館前', to: '鳴門觀光港', durationMin: 4, cost: 0, badge: '固定班次', note: '09:30→09:34 接駁至觀光港', mapsMode: 'transit',
+                  transfer: {
+                    station: '大塚國際美術館前 巴士站',
+                    platform: '路線巴士站牌（同側）',
+                    direction: '往鳴門觀光港／鳴門站方向',
+                    walkRoute: '高速巴士下車後直接於站牌旁等候 09:30 班次。',
+                    nextStep: '',
+                    warning: '地方路線巴士班次固定，請留意時間避免錯過。'
+                  },
+                  photos: []
+                },
+                { type: 'move', icon: '🚢', label: '步行＋Wonder 鳴門號', from: '鳴門觀光港', to: '旋渦觀光遊船 Wonder 鳴門號', durationMin: 6, cost: 2000, badge: '乘船票價', note: '預計 10:20 開船；出發前查「渦の予報」', mapsMode: 'walking' }
+              ]
+            },
+            {
+              id: 'd3-s2', name: '鳴門公園展望台（大鳴門橋）', baseStartTime: '11:08', stayMin: 110, delayMin: 0, delayAction: 'shift',
+              steps: [
+                { type: 'move', icon: '🚌', label: '97鳴門公園線巴士', from: '鳴門觀光港', to: '鳴門公園展望台', durationMin: 6, cost: 170, badge: '固定班次', note: '班次較少，可保留計程車備案', mapsMode: 'transit' }
+              ]
+            }
+          ]
+        },
+        {
+          id: 'day-4', date: '2027/01/13', label: '1/13(三) 倉敷美觀地區・岡山後樂園・岡山城', hotel: '神戶東方飯店',
+          spots: [
+            {
+              id: 'd4-s1', name: '倉敷美觀地區', baseStartTime: '08:00', stayMin: 180, delayMin: 0, delayAction: 'shift',
+              steps: [
+                {
+                  type: 'move', icon: '🚆', label: '神戶市營地鐵＋山陽新幹線', from: '三宮站', to: '岡山站', durationMin: 40, cost: 5600, badge: '最快首選', note: '關西廣域 JR Pass 可搭新幹線', mapsMode: 'transit',
+                  transfer: {
+                    station: '地鐵三宮站 → 新神戶站',
+                    platform: '地鐵西神山手線 → 山陽新幹線 2 號月台',
+                    direction: '往廣島／博多方向（岡山站下車）',
+                    walkRoute: '搭地鐵 1 站至新神戶站後，出站依指標上樓轉乘新幹線。',
+                    nextStep: '',
+                    warning: '新幹線「のぞみ」若持 JR Pass 須確認是否符合搭乘規定。'
+                  },
+                  photos: []
+                },
+                {
+                  type: 'move', icon: '🚆', label: 'JR 山陽本線', from: '岡山站', to: '倉敷站', durationMin: 17, cost: 330, badge: '', note: '南口步行約 10 分鐘抵達老街', mapsMode: 'transit',
+                  transfer: {
+                    station: 'JR 岡山站',
+                    platform: '1 號或 2 號月台（山陽本線）',
+                    direction: '往倉敷／福山方向',
+                    walkRoute: '新幹線下車後走「新幹線連絡改札口」轉往在來線月台。',
+                    nextStep: '',
+                    warning: '出改札口後請往「南口」走中央大道直通美觀地區。'
+                  },
+                  photos: []
+                },
+                { type: 'move', icon: '🚶', label: '步行', from: '倉敷站', to: '倉敷美觀地區', durationMin: 10, cost: 0, badge: '', note: '抵達後建議先預約倉敷川遊船', mapsMode: 'walking' }
+              ]
+            },
+            {
+              id: 'd4-s2', name: '岡山後樂園', baseStartTime: '12:07', stayMin: 95, delayMin: 0, delayAction: 'shift',
+              steps: [
+                { type: 'move', icon: '🚆', label: 'JR 山陽本線＋路面電車', from: '倉敷站', to: '城下站', durationMin: 25, cost: 470, badge: '', note: '轉乘岡山路面電車東山線', mapsMode: 'transit' },
+                { type: 'move', icon: '🚶', label: '步行＋入園共通券', from: '城下站', to: '岡山後樂園', durationMin: 10, cost: 720, badge: '後樂園＋岡山城', note: '順時針遊覽至南門過月見橋', mapsMode: 'walking' }
+              ]
+            },
+            {
+              id: 'd4-s3', name: '岡山城（烏城）', baseStartTime: '14:17', stayMin: 75, delayMin: 0, delayAction: 'shift',
+              steps: [
+                { type: 'move', icon: '🚶', label: '步行跨越月見橋', from: '岡山後樂園南門', to: '岡山城天守閣', durationMin: 8, cost: 0, badge: '', note: '月見橋上拍烏城倒影絕佳機位', mapsMode: 'walking' }
+              ]
+            }
+          ]
+        },
+        {
+          id: 'day-5', date: '2027/01/14', label: '1/14(四) 有馬溫泉・六甲山花園・天覽台', hotel: '神戶東方飯店',
+          spots: [
+            {
+              id: 'd5-s1', name: '有馬溫泉（金之湯・銀之湯・湯本坂老街）', baseStartTime: '09:15', stayMin: 240, delayMin: 0, delayAction: 'shift',
+              steps: [
+                {
+                  type: 'move', icon: '🚆', label: '地鐵＋神戶電鐵有馬線', from: '三宮站', to: '有馬溫泉站', durationMin: 35, cost: 710, badge: '', note: '谷上站轉乘神戶電鐵', mapsMode: 'transit',
+                  transfer: {
+                    station: '谷上站',
+                    platform: '神戶電鐵有馬線 3 號或 4 號月台',
+                    direction: '往有馬口／有馬溫泉方向',
+                    walkRoute: '地鐵下車後同層步行至對側月台即可換乘（需於有馬口再換 1 次車）。',
+                    nextStep: '',
+                    warning: '部分班次需在「有馬口」換搭有馬溫泉區間車。'
+                  },
+                  photos: []
+                },
+                { type: 'move', icon: '🚶', label: '步行＋二館共通券', from: '有馬溫泉站', to: '金之湯／銀之湯', durationMin: 6, cost: 850, badge: '二館共通券', note: '留意公休日與自備小毛巾', mapsMode: 'walking' }
+              ]
+            },
+            {
+              id: 'd5-s2', name: '六甲山花園展望台', baseStartTime: '13:56', stayMin: 90, delayMin: 0, delayAction: 'shift',
+              steps: [
+                { type: 'move', icon: '🚆', label: '六甲有馬纜車', from: '有馬溫泉站', to: '六甲山頂站', durationMin: 12, cost: 1030, badge: '高空纜車', note: '俯瞰冬季山林景致', mapsMode: 'transit' },
+                { type: 'move', icon: '🚌', label: '六甲山上巴士', from: '六甲山頂站', to: '六甲花園露台', durationMin: 3, cost: 300, badge: '', note: '山頂冬季低溫請做好保暖', mapsMode: 'transit' }
+              ]
+            },
+            {
+              id: 'd5-s3', name: '六甲山天覽台（夜景）', baseStartTime: '15:41', stayMin: 75, delayMin: 0, delayAction: 'shift',
+              steps: [
+                { type: 'move', icon: '🚌', label: '六甲山上巴士', from: '六甲花園露台', to: '六甲纜車山上站', durationMin: 12, cost: 300, badge: '', note: '下車即達天覽台', mapsMode: 'transit' }
+              ]
+            },
+            {
+              id: 'd5-s4', name: '神戶東方飯店', baseStartTime: '17:08', stayMin: 30, delayMin: 0, delayAction: 'shift',
+              steps: [
+                { type: 'move', icon: '🚌', label: '六甲登山車＋市巴士16號＋JR', from: '六甲山天覽台', to: '神戶東方飯店', durationMin: 50, cost: 1020, badge: '', note: '舊居留地環境優雅安靜', mapsMode: 'transit' }
+              ]
+            }
+          ]
+        },
+        {
+          id: 'day-6', date: '2027/01/15', label: '1/15(五) 淡路夢舞台・二次元之森・野島學校', hotel: '神戶東方飯店',
+          spots: [
+            {
+              id: 'd6-s1', name: '淡路夢舞台（安藤忠雄建築）', baseStartTime: '09:00', stayMin: 105, delayMin: 0, delayAction: 'shift',
+              steps: [
+                {
+                  type: 'move', icon: '🚌', label: '高速巴士（往東浦）', from: '神戶三宮巴士總站', to: '淡路夢舞台', durationMin: 45, cost: 950, badge: '直達高速巴士', note: '經明石海峽大橋', mapsMode: 'transit',
+                  transfer: {
+                    station: '神戶三宮巴士總站',
+                    platform: '神姬巴士三宮總站（往淡路島方向）',
+                    direction: '往淡路夢舞台／東浦巴士總站',
+                    walkRoute: '從飯店步行至 JR 三ノ宮站高架橋下之神姬巴士總站。',
+                    nextStep: '',
+                    warning: '建議提前排隊，全車採自由座或預約制，視班次而定。'
+                  },
+                  photos: []
+                }
+              ]
+            },
+            {
+              id: 'd6-s2', name: '二次元之森', baseStartTime: '11:30', stayMin: 180, delayMin: 0, delayAction: 'shift',
+              steps: [
+                { type: 'move', icon: '🚌', label: '島內巴士 / 計程車', from: '淡路夢舞台', to: '二次元之森 F停車場', durationMin: 15, cost: 1000, badge: '', note: '多人同行計程車更彈性', mapsMode: 'driving' }
+              ]
+            },
+            {
+              id: 'd6-s3', name: '野島學校（西海岸日落）', baseStartTime: '14:45', stayMin: 110, delayMin: 0, delayAction: 'shift',
+              steps: [
+                { type: 'move', icon: '🚌', label: '免費接駁 / 計程車', from: '二次元之森', to: '野島學校', durationMin: 18, cost: 1250, badge: '', note: '週三公休；西海岸日落絕美', mapsMode: 'driving' }
+              ]
+            }
+          ]
+        },
+        {
+          id: 'day-7', date: '2027/01/16', label: '1/16(六) 北野異人館街・神戶機場第二航廈', hotel: '溫暖的家',
+          spots: [
+            {
+              id: 'd7-s1', name: '北野異人館街', baseStartTime: '09:00', stayMin: 150, delayMin: 0, delayAction: 'shift',
+              steps: [
+                { type: 'move', icon: '🚶', label: '步行沿北野坂', from: '神戶東方飯店', to: '北野異人館街', durationMin: 22, cost: 0, badge: '', note: '退房後行李先寄放飯店', mapsMode: 'walking' }
+              ]
+            },
+            {
+              id: 'd7-s2', name: '神戶機場第二航廈 (UKB)', baseStartTime: '11:52', stayMin: 120, delayMin: 0, delayAction: 'shift',
+              steps: [
+                { type: 'move', icon: '🚶', label: '步行回飯店取行李', from: '北野異人館街', to: '神戶東方飯店', durationMin: 20, cost: 0, badge: '', note: '順路採買伴手禮', mapsMode: 'walking' },
+                {
+                  type: 'move', icon: '🚆', label: 'Port Liner 神戶新交通', from: '三宮站', to: '神戶機場站', durationMin: 18, cost: 340, badge: '每5-8分一班', note: '抵達後依指標前往第二航廈', mapsMode: 'transit',
+                  transfer: {
+                    station: 'Port Liner 三宮站',
+                    platform: '1 號或 2 號月台（往神戶機場）',
+                    direction: '往神戶機場（神戸空港）方向',
+                    walkRoute: '從三宮站 2F 連通道前往 Port Liner 改札口，建議搭乘最前節車廂賞海景。',
+                    nextStep: '',
+                    warning: '部分班次只到「北埠頭」，請確認目的地顯示「神戸空港」。'
+                  },
+                  photos: []
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      expenses: [
+        { id: 'ex-1', date: '2027/01/10', title: '長榮航空來回機票', category: '機票', amount: 16500, currency: 'TWD', payer: '我', note: '2 人機票訂金' },
+        { id: 'ex-2', date: '2027/01/10', title: '神戶牛鐵板燒晚餐', category: '餐費', amount: 18500, currency: 'JPY', payer: '旅伴A', note: '三宮人氣餐廳' },
+        { id: 'ex-3', date: '2027/01/12', title: '鳴門鯛魚飯午餐', category: '餐費', amount: 4600, currency: 'JPY', payer: '我', note: '展望台旁餐廳' }
+      ],
+      packing: [
+        { id: 'pk-1', cat: '證件與金錢', name: '護照（效期6個月以上）', checked: true },
+        { id: 'pk-2', cat: '證件與金錢', name: 'Visit Japan Web QR Code', checked: false },
+        { id: 'pk-3', cat: '證件與金錢', name: '日幣現金／信用卡／ICOCA', checked: false },
+        { id: 'pk-4', cat: '冬季保暖衣物', name: '防風羽絨外套（摩耶山必備）', checked: true },
+        { id: 'pk-5', cat: '冬季保暖衣物', name: '發熱衣褲、毛帽、手套、圍巾', checked: false },
+        { id: 'pk-6', cat: '3C 電子用品', name: '行動電源與充電線', checked: false },
+        { id: 'pk-7', cat: '3C 電子用品', name: 'eSIM / 網卡', checked: false },
+        { id: 'pk-8', cat: '藥品與個人清潔', name: '常備藥品、暈車藥、護唇膏', checked: false }
+      ],
+      spots: [
+        { id: 'sp-1', name: '摩耶山掬星台', area: 'Day 1・神戶', date: '2027/01/10', tag: '夜景', note: '日本三大夜景之一', visited: false, photo: '' },
+        { id: 'sp-2', name: '姬路城大天守', area: 'Day 2・姬路', date: '2027/01/11', tag: '世界遺產', note: '白色灰泥白鷺城', visited: false, photo: '' },
+        { id: 'sp-3', name: '鳴門大漩渦', area: 'Day 3・德島', date: '2027/01/12', tag: '奇景', note: 'Wonder 鳴門號近距離體驗', visited: false, photo: '' }
+      ]
+    };
+
+    function loadData() {
+      const raw = safeGetStorage(STORAGE_KEY);
+      if (!raw) return clone(DEFAULT_DATA);
+      try {
+        const parsed = JSON.parse(raw);
+        if (parsed && Array.isArray(parsed.days)) return parsed;
+      } catch (e) {}
+      return clone(DEFAULT_DATA);
+    }
+
+    let appData = loadData();
+    let currentTab = 'itinerary';
+    let currentDayIdx = 0;
+    let activeSpotUploadId = null;
+    let activeTransferUpload = null;
+    let packingCatFilter = 'ALL';
+
+    function showToast(msg, icon = 'fa-circle-check') {
+      const el = document.getElementById('toast');
+      const txt = document.getElementById('toast-msg');
+      if (!el || !txt) return;
+      txt.innerHTML = `<i class="fa-solid ${icon} text-amber-300"></i> ${escapeHtml(msg)}`;
+      el.classList.remove('opacity-0');
+      el.classList.add('opacity-100');
+      setTimeout(() => { el.classList.remove('opacity-100'); el.classList.add('opacity-0'); }, 2200);
+    }
+
+    /* =====================================================================
+       3. 核心連動引擎：recalcAndSyncAll()
+       ===================================================================== */
+    function computeDaySchedule(dayObj) {
+      let cascadeDelay = 0;
+      let dayTotalCost = 0;
+      const computedSpots = (dayObj.spots || []).map(spot => {
+        const ownDelay = Number(spot.delayMin) || 0;
+        const effectiveStartDelay = cascadeDelay;
+        let cursor = parseTime(spot.baseStartTime) + effectiveStartDelay;
+        let remainToAbsorb = (ownDelay > 0 && spot.delayAction === 'trim_wait') ? ownDelay : 0;
+        let totalMoveMin = 0;
+        let spotCost = 0;
+
+        const computedSteps = (spot.steps || []).map(step => {
+          let dur = Number(step.durationMin) || 0;
+          if (step.type === 'wait' && remainToAbsorb > 0) {
+            const cut = Math.min(dur, remainToAbsorb);
+            dur -= cut; remainToAbsorb -= cut;
+          }
+          const start = cursor, end = cursor + dur;
+          cursor = end; totalMoveMin += dur;
+          spotCost += Number(step.cost) || 0;
+          return { ...step, startStr: formatTime(start), endStr: formatTime(end), actualDur: dur };
+        });
+
+        const departStr = formatTime(parseTime(spot.baseStartTime) + effectiveStartDelay);
+        const arriveStr = formatTime(cursor);
+        let actualStayMin = Number(spot.stayMin) || 0;
+        if (ownDelay > 0 && spot.delayAction === 'keep') actualStayMin = Math.max(0, actualStayMin - ownDelay);
+        if (ownDelay > 0 && spot.delayAction === 'shift') cascadeDelay += ownDelay;
+        else if (remainToAbsorb > 0) actualStayMin = Math.max(0, actualStayMin - remainToAbsorb);
+
+        const leaveStr = formatTime(cursor + actualStayMin);
+        dayTotalCost += spotCost;
+        return { ...spot, departStr, arriveStr, leaveStr, totalMoveMin, actualStayMin, spotCost, effectiveStartDelay, computedSteps };
+      });
+      return { computedSpots, dayTotalCost };
+    }
+
+    function recalcAndSyncAll(toastMsg) {
+      if (currentDayIdx >= appData.days.length) currentDayIdx = Math.max(0, appData.days.length - 1);
+      safeSetStorage(STORAGE_KEY, JSON.stringify(appData));
+      applyTheme(appData.theme || 'washi');
+      applyTripHeader();
+      if (currentTab === 'info') renderInfo();
+      if (currentTab === 'itinerary') renderItinerary();
+      if (currentTab === 'finance') renderFinance();
+      if (currentTab === 'packing') renderPacking();
+      if (currentTab === 'gallery') renderSpots();
+      if (toastMsg) showToast(toastMsg);
+    }
+
+    function applyTheme(theme) {
+      document.documentElement.setAttribute('data-theme', theme);
+      const label = document.getElementById('theme-label');
+      if (label) label.textContent = THEME_NAMES[theme] || '昭和復古和紙';
+    }
+    function cycleTheme() {
+      appData.theme = THEMES[(THEMES.indexOf(appData.theme) + 1) % THEMES.length];
+      recalcAndSyncAll(`已切換主題：${THEME_NAMES[appData.theme]}`);
+    }
+    function applyTripHeader() {
+      const h = appData.tripHeader || DEFAULT_DATA.tripHeader;
+      document.getElementById('header-badge').textContent = h.badge || '2027';
+      document.getElementById('header-title').textContent = h.title || '神戶旅手帖';
+      document.getElementById('header-subtitle').textContent = h.subtitle || '';
+      document.title = `${h.title || '神戶旅手帖'} — ${h.subtitle || ''}`;
+    }
+    function switchTab(tabId) {
+      currentTab = tabId;
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
+      document.getElementById(`tab-${tabId}`).classList.remove('hidden');
+      document.querySelectorAll('.desktop-nav-btn').forEach(b => b.classList.toggle('desktop-tab-active', b.dataset.tab === tabId));
+      document.querySelectorAll('.mobile-nav-btn').forEach(b => b.classList.toggle('mobile-tab-active', b.dataset.tab === tabId));
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      recalcAndSyncAll();
+    }
+
+    /* =====================================================================
+       4. 分頁 1：基本資料與直向每日行程總表
+       ===================================================================== */
+    function renderInfo() {
+      const th = appData.tripHeader;
+      const comps = appData.basicInfo.companions;
+      document.getElementById('info-start-date').textContent = th.startDate;
+      document.getElementById('info-end-date').textContent = th.endDate;
+      document.getElementById('info-adults').textContent = comps.length;
+      document.getElementById('info-days-count').textContent = appData.days.length;
+      document.getElementById('info-note').textContent = appData.basicInfo.note;
+
+      document.getElementById('companions-list').innerHTML = comps.map((c, idx) => `
+        <div class="inline-flex items-center gap-1.5 bg-white border border-theme rounded-full px-3 py-1 text-xs font-bold">
+          <span>${escapeHtml(c)}</span>
+          <button onclick="openEditCompanionModal(${idx})" class="text-muted hover:text-accent"><i class="fa-solid fa-pen text-[10px]"></i></button>
+          ${comps.length > 1 ? `<button onclick="deleteCompanion(${idx})" class="text-muted hover:text-rose-600"><i class="fa-solid fa-xmark text-[11px]"></i></button>` : ''}
+        </div>`).join('');
+
+      document.getElementById('flights-container').innerHTML = appData.flights.map((f, idx) => `
+        <div class="bg-soft rounded-xl p-3.5 border border-theme">
+          <div class="flex items-center justify-between gap-2 mb-2">
+            <span class="px-2.5 py-0.5 rounded-full text-[11px] font-black ${f.type === '去程' ? 'bg-accent text-white' : 'bg-secondary text-white'}">${escapeHtml(f.type)}・${escapeHtml(f.date)}</span>
+            <div class="flex items-center gap-1">
+              <button onclick="moveItem('flights', ${idx}, -1)" class="icon-btn" title="上移"><i class="fa-solid fa-arrow-up"></i></button>
+              <button onclick="moveItem('flights', ${idx}, 1)" class="icon-btn" title="下移"><i class="fa-solid fa-arrow-down"></i></button>
+              <button onclick="openFlightModal('${f.id}')" class="icon-btn" title="編輯"><i class="fa-solid fa-pen"></i></button>
+              <button onclick="duplicateFlight('${f.id}')" class="icon-btn" title="複製"><i class="fa-solid fa-copy"></i></button>
+              <button onclick="deleteFlight('${f.id}')" class="icon-btn text-rose-600" title="刪除"><i class="fa-solid fa-trash-can"></i></button>
+            </div>
+          </div>
+          <div class="text-sm font-black mb-2">${escapeHtml(f.airline)} <span class="text-accent">${escapeHtml(f.flightNo)}</span></div>
+          <div class="flex items-center justify-between bg-white rounded-xl p-2.5 border border-theme text-xs">
+            <div><div class="text-base font-black">${escapeHtml(f.depTime)}</div><div>${escapeHtml(f.from)} ${escapeHtml(f.fromTerm)}</div></div>
+            <i class="fa-solid fa-arrow-right-long text-accent"></i>
+            <div class="text-right"><div class="text-base font-black">${escapeHtml(f.arrTime)}</div><div>${escapeHtml(f.to)} ${escapeHtml(f.toTerm)}</div></div>
+          </div>
+        </div>`).join('') || `<p class="text-xs text-muted">尚未新增航班</p>`;
+
+      document.getElementById('hotels-container').innerHTML = appData.hotels.map((h, idx) => `
+        <div class="bg-soft rounded-xl p-3.5 border border-theme">
+          <div class="flex items-start justify-between gap-2">
+            <div class="min-w-0">
+              <div class="text-[11px] font-bold text-tertiary">${escapeHtml(h.dates)}（${h.nights || 1}晚）</div>
+              <div class="text-sm font-black mt-0.5 mb-1 truncate">${escapeHtml(h.name)}</div>
+            </div>
+            <div class="flex items-center gap-1 shrink-0">
+              <button onclick="moveItem('hotels', ${idx}, -1)" class="icon-btn" title="上移"><i class="fa-solid fa-arrow-up"></i></button>
+              <button onclick="moveItem('hotels', ${idx}, 1)" class="icon-btn" title="下移"><i class="fa-solid fa-arrow-down"></i></button>
+              <button onclick="openHotelModal('${h.id}')" class="icon-btn" title="編輯"><i class="fa-solid fa-pen"></i></button>
+              <button onclick="duplicateHotel('${h.id}')" class="icon-btn" title="複製"><i class="fa-solid fa-copy"></i></button>
+              <button onclick="deleteHotel('${h.id}')" class="icon-btn text-rose-600" title="刪除"><i class="fa-solid fa-trash-can"></i></button>
+            </div>
+          </div>
+          <div class="text-xs text-muted mb-1">Check-in ${escapeHtml(h.checkIn)} / Check-out ${escapeHtml(h.checkOut)}</div>
+          <div class="text-xs font-black text-accent mb-1">總價估算：¥${(Number(h.totalJPY) || 0).toLocaleString()}</div>
+          <div class="text-xs text-muted truncate"><i class="fa-solid fa-location-dot text-accent mr-1"></i>${escapeHtml(h.address)}</div>
+        </div>`).join('') || `<p class="text-xs text-muted">尚未新增住宿</p>`;
+
+      // 每日行程總表：依日期排序、直向簡潔列表，僅顯示日期、景點清單、當日住宿
+      const sortedDays = appData.days
+        .map((d, origIdx) => ({ d, origIdx }))
+        .sort((a, b) => (a.d.date || '').localeCompare(b.d.date || ''));
+
+      document.getElementById('overview-list-container').innerHTML = sortedDays.map(({ d, origIdx }) => {
+        const spots = d.spots || [];
+        const spotNames = spots.length
+          ? spots.map(s => `<span class="inline-block px-2 py-0.5 rounded-md bg-white border border-theme text-xs font-medium mr-1 mb-1">${escapeHtml(s.name)}</span>`).join('')
+          : `<span class="text-xs text-muted">尚無景點</span>`;
+        return `
+          <div onclick="currentDayIdx=${origIdx}; switchTab('itinerary')" class="bg-soft hover:bg-badge/60 transition rounded-xl p-3 border border-theme cursor-pointer space-y-1.5">
+            <div class="flex items-center justify-between gap-2">
+              <div class="text-xs font-black text-accent">
+                Day ${origIdx + 1} ・ ${escapeHtml(d.date || '未設定日期')}
+              </div>
+              <div class="text-xs font-bold text-secondary truncate">
+                🏨 ${escapeHtml(d.hotel || '未設定住宿')}
+              </div>
+            </div>
+            <div class="flex flex-wrap">${spotNames}</div>
+          </div>`;
+      }).join('');
+    }
+
+    function moveItem(arrKey, idx, dir) {
+      const arr = appData[arrKey];
+      const target = idx + dir;
+      if (!arr || target < 0 || target >= arr.length) return;
+      [arr[idx], arr[target]] = [arr[target], arr[idx]];
+      recalcAndSyncAll('已調整排序');
+    }
+
+    /* =====================================================================
+       5. 分頁 2：每日行程管理（時間軸卡片＋6欄位＋延遲模擬＋複製排序）
+       ===================================================================== */
+    function renderItinerary() {
+      document.getElementById('day-selector').innerHTML = appData.days.map((d, idx) => `
+        <button onclick="currentDayIdx=${idx}; recalcAndSyncAll();"
+          class="px-3.5 py-1.5 rounded-2xl text-xs font-bold shrink-0 border transition ${idx === currentDayIdx ? 'bg-accent text-white border-accent shadow-xs' : 'bg-card text-muted border-theme'}">
+          Day ${idx + 1}
+        </button>`).join('');
+
+      const dayObj = appData.days[currentDayIdx];
+      if (!dayObj) return;
+      const { computedSpots, dayTotalCost } = computeDaySchedule(dayObj);
+
+      document.getElementById('current-day-title').textContent = `${dayObj.label}`;
+      document.getElementById('current-day-hotel').textContent = `🏨 住宿：${dayObj.hotel || '未設定'}`;
+      document.getElementById('current-day-budget').textContent = `交通門票每人 ¥${dayTotalCost.toLocaleString()}`;
+
+      document.getElementById('itinerary-list').innerHTML = computedSpots.length ? computedSpots.map((spot) => {
+        const stepsHtml = spot.computedSteps.map((st, idx) => {
+          const quickBtn = `<button type="button" onclick="openEditSpotModal('${spot.id}', ${idx})" class="ml-auto px-2 py-0.5 rounded-full text-[10px] font-bold bg-badge text-main hover:bg-accent hover:text-white shrink-0"><i class="fa-solid fa-pen mr-0.5"></i>編輯</button>`;
+          if (st.type === 'wait') {
+            return `
+              <div class="timeline-step text-[13px]">
+                <div class="font-bold flex flex-wrap items-center gap-1.5">
+                  <span>⏳ 等候・${escapeHtml(st.place)}</span>
+                  <span class="px-1.5 py-0.5 rounded bg-amber-100 text-amber-900 text-xs font-black">${st.startStr} → ${st.endStr}</span>
+                  <span class="text-xs font-black text-secondary">${formatDuration(st.actualDur)}</span>
+                  ${quickBtn}
+                </div>
+                ${st.note ? `<div class="text-xs text-muted mt-0.5">${escapeHtml(st.note)}</div>` : ''}
+              </div>`;
+          }
+
+          const tr = st.transfer || {};
+          const photos = Array.isArray(st.photos) ? st.photos : [];
+          const nextSt = spot.computedSteps[idx + 1];
+          const autoNext = nextSt
+            ? (nextSt.type === 'wait'
+                ? `${nextSt.startStr} 等候：${nextSt.place}`
+                : `${nextSt.startStr} ${nextSt.label}：${nextSt.from} → ${nextSt.to}`)
+            : '';
+          const nextText = tr.nextStep || autoNext;
+
+          const trRows = [
+            tr.station ? `<div><div class="font-black text-main">轉乘車站</div><div class="text-muted">${escapeHtml(tr.station)}</div></div>` : '',
+            tr.platform ? `<div><div class="font-black text-main">月台／出口</div><div class="text-muted">${escapeHtml(tr.platform)}</div></div>` : '',
+            tr.direction ? `<div><div class="font-black text-main">搭乘方向</div><div class="text-muted">${escapeHtml(tr.direction)}</div></div>` : '',
+            tr.walkRoute ? `<div><div class="font-black text-main">轉乘步行路線</div><div class="text-muted">${escapeHtml(tr.walkRoute)}</div></div>` : '',
+            nextText ? `<div><div class="font-black text-main">下一段交通</div><div class="text-muted">${escapeHtml(nextText)}</div></div>` : '',
+            tr.warning ? `<div class="bg-amber-50 border border-amber-200 rounded-lg p-2"><div class="font-black text-amber-900"><i class="fa-solid fa-circle-info mr-1"></i>注意事項</div><div class="text-amber-800">${escapeHtml(tr.warning)}</div></div>` : ''
+          ].filter(Boolean).join('');
+
+          const photosHtml = photos.length ? `
+            <div class="grid grid-cols-2 sm:grid-cols-3 gap-2 pt-1">
+              ${photos.map(ph => `
+                <div class="bg-white rounded-lg border border-theme overflow-hidden flex flex-col">
+                  <img src="${ph.dataUrl}" alt="${escapeHtml(ph.type || '轉乘照片')}" onclick="openLightbox('${ph.dataUrl}', '${escapeHtml((ph.type || '') + (ph.caption ? '・' + ph.caption : ''))}')" class="w-full h-24 object-cover cursor-zoom-in" />
+                  <div class="p-1.5 space-y-1">
+                    <span class="inline-block px-1.5 py-0.5 rounded bg-badge text-[10px] font-black text-secondary">${escapeHtml(ph.type || '轉乘路線')}</span>
+                    ${ph.caption ? `<div class="text-[10px] text-muted leading-tight">${escapeHtml(ph.caption)}</div>` : ''}
+                    <div class="flex gap-1 pt-0.5">
+                      <button type="button" onclick="openEditTransferPhotoModal('${spot.id}', ${idx}, '${ph.id}')" class="flex-1 py-0.5 rounded bg-soft border border-theme text-[10px] font-bold">編輯</button>
+                      <button type="button" onclick="deleteTransferPhoto('${spot.id}', ${idx}, '${ph.id}')" class="flex-1 py-0.5 rounded bg-rose-50 text-rose-600 text-[10px] font-bold">刪除</button>
+                    </div>
+                  </div>
+                </div>`).join('')}
+            </div>` : '';
+
+          const photoBadge = photos.length ? `<span class="ml-1.5 px-1.5 py-0.5 rounded-full bg-accent/15 text-accent text-[10px] font-black"><i class="fa-solid fa-camera mr-0.5"></i>${photos.length}</span>` : '';
+
+          return `
+            <div class="timeline-step text-[13px] leading-relaxed">
+              <div class="font-black flex flex-wrap items-center gap-1.5">
+                <span>${st.icon}</span>
+                <span class="px-1.5 py-0.5 rounded bg-badge text-xs font-black">${st.startStr} → ${st.endStr}</span>
+                <span class="text-xs font-black text-secondary">${formatDuration(st.actualDur)}</span>
+                <span>${escapeHtml(st.label)}</span>
+                ${st.cost > 0 ? `<span class="text-accent">¥${Number(st.cost).toLocaleString()}</span>` : ''}
+                ${st.badge ? `<span class="px-1.5 py-0.2 rounded bg-badge text-[10px] text-muted font-bold">[${escapeHtml(st.badge)}]</span>` : ''}
+                ${quickBtn}
+              </div>
+              <div class="font-bold text-main/90 mt-0.5">${escapeHtml(st.from)} → ${escapeHtml(st.to)}</div>
+              ${st.note ? `<div class="text-xs text-muted">${escapeHtml(st.note)}</div>` : ''}
+
+              <details class="mt-2 rounded-xl bg-soft border border-theme p-2.5">
+                <summary class="cursor-pointer text-xs font-black text-secondary flex items-center gap-1 select-none">
+                  <span>轉乘詳情</span>${photoBadge}
+                </summary>
+                <div class="mt-2.5 space-y-2 text-xs">
+                  ${trRows || `<div class="text-muted">尚未填寫轉乘詳情，可點擊下方「編輯資訊」補充。</div>`}
+                  ${photosHtml}
+                  <div class="flex flex-wrap gap-2 pt-1.5">
+                    <button type="button" onclick="openEditTransferModal('${spot.id}', ${idx})" class="btn-outline px-3 py-1 text-xs font-bold">編輯資訊</button>
+                    <button type="button" onclick="triggerTransferPhotoUpload('${spot.id}', ${idx})" class="btn-primary px-3 py-1 text-xs font-bold">新增圖片</button>
+                  </div>
+                </div>
+              </details>
+            </div>`;
+        }).join('');
+
+        const hasDelay = (spot.delayMin || 0) > 0;
+        const evalHtml = hasDelay ? `
+          <div class="mt-2.5 p-2.5 rounded-xl bg-amber-50/90 border border-amber-200 space-y-2">
+            <div class="text-[11px] font-black text-amber-900"><i class="fa-solid fa-triangle-exclamation mr-1"></i>下一站時程評估（延遲 +${spot.delayMin} 分）</div>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-1.5">
+              <button onclick="setSpotDelayAction('${spot.id}', 'keep')" class="px-2 py-1.5 rounded-lg text-[11px] font-bold border ${spot.delayAction === 'keep' ? 'bg-accent text-white border-accent' : 'bg-white border-amber-300'}">維持原規劃時間</button>
+              <button onclick="setSpotDelayAction('${spot.id}', 'shift')" class="px-2 py-1.5 rounded-lg text-[11px] font-bold border ${spot.delayAction === 'shift' ? 'bg-secondary text-white border-secondary' : 'bg-white border-amber-300'}">順延後續行程</button>
+              <button onclick="setSpotDelayAction('${spot.id}', 'trim_wait')" class="px-2 py-1.5 rounded-lg text-[11px] font-bold border ${spot.delayAction === 'trim_wait' ? 'bg-amber-600 text-white border-amber-600' : 'bg-white border-amber-300'}">縮短轉乘空檔</button>
+            </div>
+          </div>` : '';
+
+        return `
+          <article class="spot-card p-3.5 sm:p-4">
+            <div class="mb-3">
+              <div class="flex items-start justify-between gap-2">
+                <h3 class="text-base sm:text-lg font-black text-accent leading-snug">📍 ${escapeHtml(spot.name)}</h3>
+                <div class="flex items-center gap-1 shrink-0">
+                  <button onclick="moveSpot('${spot.id}', -1)" class="icon-btn" title="上移"><i class="fa-solid fa-arrow-up"></i></button>
+                  <button onclick="moveSpot('${spot.id}', 1)" class="icon-btn" title="下移"><i class="fa-solid fa-arrow-down"></i></button>
+                  <button onclick="openEditSpotModal('${spot.id}')" class="icon-btn" title="編輯"><i class="fa-solid fa-pen"></i></button>
+                  <button onclick="duplicateSpot('${spot.id}')" class="icon-btn" title="複製"><i class="fa-solid fa-copy"></i></button>
+                  <button onclick="deleteSpot('${spot.id}')" class="icon-btn text-rose-600" title="刪除"><i class="fa-solid fa-trash-can"></i></button>
+                </div>
+              </div>
+              <div class="text-xs sm:text-[13px] font-bold mt-1 flex flex-wrap items-center gap-1.5">
+                <span>${spot.departStr} 出發 → ${spot.arriveStr} 抵達（${formatDuration(spot.totalMoveMin)}）</span>
+                <span>・每人 <strong class="text-accent">¥${spot.spotCost.toLocaleString()}</strong></span>
+                ${spot.effectiveStartDelay > 0 ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-black bg-amber-100 text-amber-800">前站順延 +${spot.effectiveStartDelay}分</span>` : ''}
+                ${hasDelay ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-black bg-rose-100 text-rose-700">延遲 +${spot.delayMin}分</span>` : ''}
+              </div>
+            </div>
+
+            <div class="timeline-rail my-2">${stepsHtml}</div>
+
+            <div class="mt-2.5 pt-2 border-t border-dashed border-dashed-theme text-xs font-bold text-muted flex flex-wrap items-center justify-between gap-2">
+              <span><i class="fa-regular fa-clock text-secondary mr-1"></i>停留約 <strong class="text-main">${formatDuration(spot.actualStayMin)}</strong>（至 <strong class="text-main">${spot.leaveStr}</strong>）</span>
+              <div class="flex flex-wrap items-center gap-1">
+                <button onclick="setSpotDelay('${spot.id}', 15)" class="btn-outline px-2 py-0.5 text-[10px] font-bold">+15分</button>
+                <button onclick="setSpotDelay('${spot.id}', 30)" class="btn-outline px-2 py-0.5 text-[10px] font-bold">+30分</button>
+                <button onclick="setSpotDelay('${spot.id}', 60)" class="btn-outline px-2 py-0.5 text-[10px] font-bold">+60分</button>
+                ${hasDelay ? `<button onclick="setSpotDelay('${spot.id}', 0, true)" class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-stone-200 text-stone-700">準點</button>` : ''}
+              </div>
+            </div>
+            ${evalHtml}
+            <details class="mt-2.5 rounded-xl bg-soft border border-theme p-2">
+              <summary class="cursor-pointer text-xs font-bold text-secondary"><i class="fa-solid fa-map-location-dot mr-1"></i>Google Maps 搜尋與導航</summary>
+              <div class="mt-2 space-y-1">
+                <a href="${mapsSearchUrl(spot.name)}" target="_blank" rel="noopener noreferrer" class="flex justify-between text-xs bg-accent/10 text-accent font-bold px-2.5 py-1.5 rounded-lg"><span>📍 搜尋：${escapeHtml(spot.name)}</span><i class="fa-solid fa-arrow-up-right-from-square"></i></a>
+                ${spot.computedSteps.filter(s => s.type === 'move').map(s => `<a href="${mapsDirUrl(s.from, s.to, s.mapsMode)}" target="_blank" rel="noopener noreferrer" class="flex justify-between text-xs bg-white px-2.5 py-1 rounded-lg border border-theme"><span class="truncate">${s.icon} ${escapeHtml(s.from)} → ${escapeHtml(s.to)}</span><i class="fa-solid fa-arrow-up-right-from-square text-muted"></i></a>`).join('')}
+              </div>
+            </details>
+          </article>`;
+      }).join('') : `<div class="notebook-card p-8 text-center text-xs text-muted">本日尚無景點，請點擊上方「新增景點」。</div>`;
+    }
+
+    function moveCurrentDay(dir) {
+      const target = currentDayIdx + dir;
+      if (target < 0 || target >= appData.days.length) return;
+      [appData.days[currentDayIdx], appData.days[target]] = [appData.days[target], appData.days[currentDayIdx]];
+      currentDayIdx = target;
+      recalcAndSyncAll('已調整天數順序');
+    }
+    function duplicateCurrentDay() {
+      const copy = clone(appData.days[currentDayIdx]);
+      copy.id = uid('day');
+      copy.label = `${copy.label} (複製)`;
+      copy.spots.forEach(s => { s.id = uid('sp'); });
+      appData.days.splice(currentDayIdx + 1, 0, copy);
+      currentDayIdx++;
+      recalcAndSyncAll('已複製當日行程');
+    }
+    function deleteCurrentDay() {
+      if (appData.days.length <= 1) return showToast('至少須保留 1 天行程', 'fa-triangle-exclamation');
+      appData.days.splice(currentDayIdx, 1);
+      currentDayIdx = Math.max(0, currentDayIdx - 1);
+      recalcAndSyncAll('已刪除該天行程');
+    }
+    function moveSpot(spotId, dir) {
+      const spots = appData.days[currentDayIdx].spots;
+      const idx = spots.findIndex(s => s.id === spotId);
+      const target = idx + dir;
+      if (idx < 0 || target < 0 || target >= spots.length) return;
+      [spots[idx], spots[target]] = [spots[target], spots[idx]];
+      recalcAndSyncAll('已調整景點順序');
+    }
+    function duplicateSpot(spotId) {
+      const spots = appData.days[currentDayIdx].spots;
+      const idx = spots.findIndex(s => s.id === spotId);
+      if (idx < 0) return;
+      const copy = clone(spots[idx]);
+      copy.id = uid('sp');
+      copy.name = `${copy.name} (複製)`;
+      spots.splice(idx + 1, 0, copy);
+      recalcAndSyncAll('已複製景點');
+    }
+    function deleteSpot(spotId) {
+      const spots = appData.days[currentDayIdx].spots;
+      const idx = spots.findIndex(s => s.id === spotId);
+      if (idx < 0) return;
+      spots.splice(idx, 1);
+      recalcAndSyncAll('已移除景點並同步總表');
+    }
+    function setSpotDelay(spotId, addMin, reset = false) {
+      const spot = appData.days[currentDayIdx].spots.find(s => s.id === spotId);
+      if (!spot) return;
+      spot.delayMin = reset ? 0 : (spot.delayMin || 0) + addMin;
+      if (reset) spot.delayAction = 'shift';
+      recalcAndSyncAll(reset ? '已重置準點' : `已模擬延遲 +${spot.delayMin} 分`);
+    }
+    function setSpotDelayAction(spotId, action) {
+      const spot = appData.days[currentDayIdx].spots.find(s => s.id === spotId);
+      if (!spot) return;
+      spot.delayAction = action;
+      recalcAndSyncAll('已更新下一站時程評估策略');
+    }
+    function resetDayDelays() {
+      appData.days[currentDayIdx].spots.forEach(s => { s.delayMin = 0; s.delayAction = 'shift'; });
+      recalcAndSyncAll('已重置本日所有延遲');
+    }
+
+    /* =====================================================================
+       6. 分頁 3：支出與記帳整合頁（含自動同步、長條圖、AA 分帳最簡轉帳）
+       ===================================================================== */
+    function toTWD(amt, cur) { return cur === 'JPY' ? amt * (appData.exchangeRate || 0.215) : amt; }
+    function toggleIncludeSync(checked) { appData.includeSyncInTotals = checked; recalcAndSyncAll('已更新統計範圍'); }
+
+    function buildSyncEntries() {
+      const people = Math.max(1, appData.basicInfo.companions.length);
+      const list = [];
+      appData.hotels.forEach(h => {
+        if ((Number(h.totalJPY) || 0) > 0) {
+          list.push({ date: appData.tripHeader.startDate, category: '住宿', title: `🏨 ${h.name}`, amountJPY: Number(h.totalJPY) });
+        }
+      });
+      appData.days.forEach(d => {
+        const { dayTotalCost } = computeDaySchedule(d);
+        if (dayTotalCost > 0) {
+          list.push({ date: d.date, category: '交通', title: `🚆 ${d.label} 行程交通門票 (${people}人)`, amountJPY: dayTotalCost * people });
+        }
+      });
+      return list;
+    }
+
+    function renderFinance() {
+      const rate = appData.exchangeRate || 0.215;
+      document.getElementById('exchange-rate-input').value = rate;
+      document.getElementById('include-sync-toggle').checked = !!appData.includeSyncInTotals;
+
+      const companions = appData.basicInfo.companions;
+      const people = Math.max(1, companions.length);
+
+      const payerSelect = document.getElementById('exp-filter-payer');
+      const prevPayer = payerSelect.value || 'ALL';
+      payerSelect.innerHTML = `<option value="ALL">全部付款人</option>` + companions.map(c => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join('');
+      payerSelect.value = companions.includes(prevPayer) ? prevPayer : 'ALL';
+
+      const syncEntries = buildSyncEntries();
+      const syncTotalTWD = syncEntries.reduce((s, e) => s + toTWD(e.amountJPY, 'JPY'), 0);
+
+      let manualTotalTWD = 0;
+      const payerPaid = {};
+      companions.forEach(c => { payerPaid[c] = 0; });
+      const catTotals = {};
+      EXP_CATEGORIES.forEach(c => { catTotals[c] = 0; });
+      const dailyTotals = {};
+      appData.days.forEach(d => { dailyTotals[d.date] = 0; });
+
+      appData.expenses.forEach(ex => {
+        const twd = toTWD(Number(ex.amount) || 0, ex.currency);
+        manualTotalTWD += twd;
+        payerPaid[ex.payer] = (payerPaid[ex.payer] || 0) + twd;
+        const cat = EXP_CATEGORIES.includes(ex.category) ? ex.category : '其他費用';
+        catTotals[cat] += twd;
+        dailyTotals[ex.date] = (dailyTotals[ex.date] || 0) + twd;
+      });
+
+      if (appData.includeSyncInTotals) {
+        syncEntries.forEach(se => {
+          const twd = toTWD(se.amountJPY, 'JPY');
+          catTotals[se.category] = (catTotals[se.category] || 0) + twd;
+          dailyTotals[se.date] = (dailyTotals[se.date] || 0) + twd;
+        });
+      }
+
+      const grandTotalTWD = manualTotalTWD + (appData.includeSyncInTotals ? syncTotalTWD : 0);
+      const perPersonTWD = grandTotalTWD / people;
+
+      document.getElementById('sum-grand-twd').textContent = `NT$ ${Math.round(grandTotalTWD).toLocaleString()}`;
+      document.getElementById('sum-grand-jpy').textContent = `≈ ¥ ${Math.round(grandTotalTWD / rate).toLocaleString()}`;
+      document.getElementById('sum-per-person-twd').textContent = `NT$ ${Math.round(perPersonTWD).toLocaleString()}`;
+      document.getElementById('sum-per-person-jpy').textContent = `依 ${people} 人平均`;
+      document.getElementById('sum-manual-twd').textContent = `NT$ ${Math.round(manualTotalTWD).toLocaleString()}`;
+      document.getElementById('sum-manual-count').textContent = `${appData.expenses.length} 筆明細`;
+      document.getElementById('sum-sync-twd').textContent = `NT$ ${Math.round(syncTotalTWD).toLocaleString()}`;
+
+      const dailyKeys = Object.keys(dailyTotals).sort();
+      const maxDaily = Math.max(1, ...Object.values(dailyTotals));
+      document.getElementById('daily-bar-chart').innerHTML = dailyKeys.map(dt => {
+        const val = dailyTotals[dt] || 0;
+        const pct = Math.round((val / maxDaily) * 100);
+        return `
+          <div>
+            <div class="flex justify-between font-bold mb-0.5"><span>${escapeHtml(dt)}</span><span>NT$ ${Math.round(val).toLocaleString()}</span></div>
+            <div class="w-full h-2.5 bg-badge rounded-full overflow-hidden"><div class="h-full bg-secondary rounded-full" style="width:${pct}%"></div></div>
+          </div>`;
+      }).join('');
+
+      const maxCat = Math.max(1, ...Object.values(catTotals));
+      document.getElementById('category-stats-list').innerHTML = EXP_CATEGORIES.map(c => {
+        const val = catTotals[c] || 0;
+        const pct = Math.round((val / maxCat) * 100);
+        return `
+          <div>
+            <div class="flex justify-between font-bold mb-0.5"><span>${c}</span><span>NT$ ${Math.round(val).toLocaleString()} <span class="text-muted">(¥${Math.round(val / rate).toLocaleString()})</span></span></div>
+            <div class="w-full h-2.5 bg-badge rounded-full overflow-hidden"><div class="h-full bg-accent rounded-full" style="width:${pct}%"></div></div>
+          </div>`;
+      }).join('');
+
+      const aaAvg = manualTotalTWD / people;
+      const balances = companions.map(name => ({ name, paid: payerPaid[name] || 0, diff: (payerPaid[name] || 0) - aaAvg }));
+      document.getElementById('aa-balance-list').innerHTML = balances.map(b => `
+        <div class="bg-soft p-3 rounded-xl border border-theme flex items-center justify-between text-xs">
+          <div><strong class="text-sm font-black">${escapeHtml(b.name)}</strong><div class="text-muted">已代墊 NT$ ${Math.round(b.paid).toLocaleString()}</div></div>
+          <div class="font-black ${b.diff >= 0 ? 'text-secondary' : 'text-accent'}">${b.diff >= 0 ? `應收 NT$ ${Math.round(b.diff).toLocaleString()}` : `應付 NT$ ${Math.round(Math.abs(b.diff)).toLocaleString()}`}</div>
+        </div>`).join('');
+
+      const debtors = balances.filter(b => b.diff < -1).map(b => ({ name: b.name, amt: -b.diff })).sort((a, b) => b.amt - a.amt);
+      const creditors = balances.filter(b => b.diff > 1).map(b => ({ name: b.name, amt: b.diff })).sort((a, b) => b.amt - a.amt);
+      const transfers = [];
+      let i = 0, j = 0;
+      while (i < debtors.length && j < creditors.length) {
+        const pay = Math.min(debtors[i].amt, creditors[j].amt);
+        transfers.push(`<strong>${escapeHtml(debtors[i].name)}</strong> 轉給 <strong>${escapeHtml(creditors[j].name)}</strong> <span class="text-accent font-black">NT$ ${Math.round(pay).toLocaleString()}</span>`);
+        debtors[i].amt -= pay; creditors[j].amt -= pay;
+        if (debtors[i].amt < 1) i++;
+        if (creditors[j].amt < 1) j++;
+      }
+      document.getElementById('aa-transfers-box').innerHTML = transfers.length
+        ? `<div class="font-black mb-1"><i class="fa-solid fa-paper-plane text-secondary mr-1"></i>最簡轉帳建議：</div>${transfers.map(t => `<div class="mt-0.5">• ${t}</div>`).join('')}`
+        : `<span class="font-bold text-secondary">目前帳目已平衡，無須轉帳！</span>`;
+
+      const catFilter = document.getElementById('exp-filter-cat').value;
+      const payerFilter = payerSelect.value;
+      const filtered = appData.expenses
+        .map((ex, origIdx) => ({ ex, origIdx }))
+        .filter(({ ex }) => (catFilter === 'ALL' || ex.category === catFilter) && (payerFilter === 'ALL' || ex.payer === payerFilter));
+
+      document.getElementById('expenses-list').innerHTML = filtered.length ? filtered.map(({ ex, origIdx }) => `
+        <div class="bg-soft p-3 rounded-xl border border-theme flex flex-wrap items-center justify-between gap-2">
+          <div class="min-w-0 flex-1">
+            <div class="flex items-center gap-1.5 mb-0.5">
+              <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-badge">${escapeHtml(ex.category)}</span>
+              <span class="text-[11px] text-muted font-bold">${escapeHtml(ex.date)} ・ ${escapeHtml(ex.payer)}</span>
+            </div>
+            <div class="font-black text-sm truncate">${escapeHtml(ex.title)}</div>
+            ${ex.note ? `<div class="text-xs text-muted truncate">${escapeHtml(ex.note)}</div>` : ''}
+          </div>
+          <div class="flex items-center gap-1.5 shrink-0">
+            <div class="text-right mr-1">
+              <div class="font-black text-sm text-accent">${ex.currency === 'JPY' ? '¥' : 'NT$'} ${Number(ex.amount).toLocaleString()}</div>
+            </div>
+            <button onclick="moveItem('expenses', ${origIdx}, -1)" class="icon-btn" title="上移"><i class="fa-solid fa-arrow-up"></i></button>
+            <button onclick="moveItem('expenses', ${origIdx}, 1)" class="icon-btn" title="下移"><i class="fa-solid fa-arrow-down"></i></button>
+            <button onclick="openExpenseModal('${ex.id}')" class="icon-btn" title="編輯"><i class="fa-solid fa-pen"></i></button>
+            <button onclick="duplicateExpense('${ex.id}')" class="icon-btn" title="複製"><i class="fa-solid fa-copy"></i></button>
+            <button onclick="deleteExpense('${ex.id}')" class="icon-btn text-rose-600" title="刪除"><i class="fa-solid fa-trash-can"></i></button>
+          </div>
+        </div>`).join('') : `<div class="bg-soft p-6 rounded-xl text-center text-xs text-muted">沒有符合條件的記帳明細</div>`;
+    }
+
+    /* =====================================================================
+       7. 分頁 4：行李清單（獨立分頁，支援分類篩選、新增、編輯、刪除、勾選）
+       ===================================================================== */
+    function renderPacking() {
+      const done = appData.packing.filter(x => x.checked).length, total = appData.packing.length;
+      const pct = total ? Math.round((done / total) * 100) : 0;
+      document.getElementById('packing-count').textContent = `${done} / ${total} 完成`;
+      document.getElementById('packing-percent').textContent = `${pct}%`;
+      document.getElementById('packing-bar').style.width = `${pct}%`;
+
+      const filterCats = ['ALL', ...PACKING_CATEGORIES];
+      document.getElementById('packing-cat-filter').innerHTML = filterCats.map(cat => `
+        <button onclick="packingCatFilter='${cat}'; renderPacking();"
+          class="px-3 py-1 rounded-full text-xs font-bold border transition ${packingCatFilter === cat ? 'bg-secondary text-white border-secondary' : 'bg-card text-muted border-theme'}">
+          ${cat === 'ALL' ? '全部類別' : cat}
+        </button>`).join('');
+
+      const groups = {};
+      appData.packing
+        .filter(i => packingCatFilter === 'ALL' || i.cat === packingCatFilter)
+        .forEach(i => { (groups[i.cat] = groups[i.cat] || []).push(i); });
+
+      const entries = Object.entries(groups);
+      document.getElementById('packing-container').innerHTML = entries.length ? entries.map(([cat, items]) => `
+        <div class="notebook-card p-4">
+          <div class="flex items-center justify-between mb-2.5">
+            <span class="font-black text-sm text-secondary">${escapeHtml(cat)}</span>
+            <span class="text-[11px] font-bold text-muted">${items.filter(x => x.checked).length} / ${items.length}</span>
+          </div>
+          <div class="space-y-2">
+            ${items.map(i => `
+              <div class="flex items-center justify-between gap-2 text-sm bg-soft/60 px-3 py-2 rounded-xl border border-theme">
+                <div onclick="togglePacking('${i.id}')" class="flex items-center gap-2.5 cursor-pointer min-w-0 flex-1">
+                  <div class="check-circle ${i.checked ? 'checked' : ''}">${i.checked ? '<i class="fa-solid fa-check text-[10px]"></i>' : ''}</div>
+                  <span class="${i.checked ? 'line-through text-muted' : 'font-medium'} truncate">${escapeHtml(i.name)}</span>
+                </div>
+                <div class="flex items-center gap-1 shrink-0">
+                  <button onclick="openPackingModal('${i.id}')" class="icon-btn" title="編輯"><i class="fa-solid fa-pen"></i></button>
+                  <button onclick="deletePacking('${i.id}')" class="icon-btn text-rose-600" title="刪除"><i class="fa-solid fa-trash-can"></i></button>
+                </div>
+              </div>`).join('')}
+          </div>
+        </div>`).join('') : `<div class="notebook-card p-8 text-center text-xs text-muted">此分類尚無行李項目</div>`;
+    }
+    function togglePacking(id) {
+      const i = appData.packing.find(x => x.id === id);
+      if (i) { i.checked = !i.checked; recalcAndSyncAll(); }
+    }
+    function deletePacking(id) {
+      appData.packing = appData.packing.filter(x => x.id !== id);
+      recalcAndSyncAll('已刪除行李項目');
+    }
+
+    /* =====================================================================
+       8. 分頁 5：拍立得牆（獨立分頁，支援新增/編輯/刪除照片、文字、日期）
+       ===================================================================== */
+    function renderSpots() {
+      document.getElementById('spots-grid').innerHTML = appData.spots.map(s => `
+        <div class="polaroid relative flex flex-col">
+          ${s.visited ? '<div class="absolute top-3 right-3 z-10 hanko-stamp text-xs bg-white/90">已打卡</div>' : ''}
+          <div class="mb-2.5 overflow-hidden rounded-md">
+            ${s.photo ? `<img src="${s.photo}" class="w-full h-44 object-cover" alt="${escapeHtml(s.name)}" />`
+              : `<div class="w-full h-44 bg-badge flex flex-col items-center justify-center text-muted gap-1.5"><i class="fa-solid fa-image text-2xl opacity-50"></i><span class="text-xs font-bold">尚未上傳照片</span></div>`}
+          </div>
+          <div class="flex items-start justify-between gap-1">
+            <div class="min-w-0">
+              <div class="font-black text-sm truncate">${escapeHtml(s.name)}</div>
+              <div class="text-[11px] text-muted font-bold mb-1">${escapeHtml(s.date || '')} ・ ${escapeHtml(s.area)} ・ ${escapeHtml(s.tag)}</div>
+            </div>
+            <div class="flex items-center gap-1 shrink-0">
+              <button onclick="openSpotCardModal('${s.id}')" class="icon-btn" title="編輯"><i class="fa-solid fa-pen"></i></button>
+              <button onclick="deleteSpotCard('${s.id}')" class="icon-btn text-rose-600" title="刪除"><i class="fa-solid fa-trash-can"></i></button>
+            </div>
+          </div>
+          <p class="text-xs text-muted mb-3 flex-1">${escapeHtml(s.note)}</p>
+          <div class="grid grid-cols-2 gap-1.5">
+            <button onclick="toggleSpotVisited('${s.id}')" class="${s.visited ? 'btn-secondary' : 'btn-outline'} py-1.5 text-xs font-bold">${s.visited ? '已打卡' : '標記想去'}</button>
+            <button onclick="triggerSpotUpload('${s.id}')" class="btn-outline py-1.5 text-xs font-bold"><i class="fa-solid fa-camera mr-1"></i>上傳照片</button>
+          </div>
+        </div>`).join('') || `<div class="notebook-card p-8 text-center text-xs text-muted col-span-full">尚無拍立得回憶，點擊上方「新增回憶」開始記錄。</div>`;
+    }
+    function toggleSpotVisited(id) {
+      const s = appData.spots.find(x => x.id === id);
+      if (s) { s.visited = !s.visited; recalcAndSyncAll(); }
+    }
+    function deleteSpotCard(id) {
+      appData.spots = appData.spots.filter(x => x.id !== id);
+      recalcAndSyncAll('已刪除打卡點');
+    }
+    function triggerSpotUpload(id) { activeSpotUploadId = id; document.getElementById('spot-photo-input').click(); }
+    function handleSpotPhotoUpload(e) {
+      const file = e.target.files[0];
+      if (!file || !activeSpotUploadId) return;
+      const reader = new FileReader();
+      reader.onload = ev => {
+        const img = new Image();
+        img.onload = () => {
+          const canvas = document.createElement('canvas');
+          const scale = Math.min(1, 600 / img.width);
+          canvas.width = img.width * scale; canvas.height = img.height * scale;
+          canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+          const s = appData.spots.find(x => x.id === activeSpotUploadId);
+          if (s) { s.photo = canvas.toDataURL('image/jpeg', 0.72); s.visited = true; recalcAndSyncAll('照片已上傳！'); }
+        };
+        img.src = ev.target.result;
+      };
+      reader.readAsDataURL(file); e.target.value = '';
+    }
+
+    /* =====================================================================
+       9. 所有編輯 Modal（完整 CRUD）
+       ===================================================================== */
+    function openDynamicModal(html) {
+      document.getElementById('modal-content').innerHTML = html;
+      const ov = document.getElementById('modal-overlay');
+      ov.classList.remove('hidden'); ov.classList.add('flex');
+    }
+    function closeModal(e) {
+      if (e && e.target !== document.getElementById('modal-overlay')) return;
+      const ov = document.getElementById('modal-overlay');
+      ov.classList.add('hidden'); ov.classList.remove('flex');
+    }
+
+    // 旅遊主題與日期
+    function openEditTripHeaderModal() {
+      const h = appData.tripHeader;
+      openDynamicModal(`
+        <h3 class="text-base font-black mb-3">編輯旅遊主題與日期</h3>
+        <form onsubmit="saveTripHeader(event)" class="space-y-3 text-sm">
+          <div class="grid grid-cols-3 gap-2">
+            <input id="th-badge" value="${escapeHtml(h.badge)}" placeholder="2027" class="px-3 py-1.5 rounded-xl border border-theme" />
+            <input id="th-title" required value="${escapeHtml(h.title)}" placeholder="主題標題" class="col-span-2 px-3 py-1.5 rounded-xl border border-theme" />
+          </div>
+          <input id="th-sub" value="${escapeHtml(h.subtitle)}" placeholder="副標題" class="w-full px-3 py-1.5 rounded-xl border border-theme" />
+          <div class="grid grid-cols-2 gap-2">
+            <input id="th-start" value="${escapeHtml(h.startDate)}" placeholder="2027/01/10" class="px-3 py-1.5 rounded-xl border border-theme" />
+            <input id="th-end" value="${escapeHtml(h.endDate)}" placeholder="2027/01/16" class="px-3 py-1.5 rounded-xl border border-theme" />
+          </div>
+          <div class="flex justify-end gap-2">
+            <button type="button" onclick="closeModal()" class="btn-outline px-4 py-1.5 text-xs font-bold">取消</button>
+            <button type="submit" class="btn-primary px-5 py-1.5 text-xs font-bold">儲存</button>
+          </div>
+        </form>`);
+    }
+    function saveTripHeader(e) {
+      e.preventDefault();
+      appData.tripHeader = {
+        badge: document.getElementById('th-badge').value.trim(),
+        title: document.getElementById('th-title').value.trim(),
+        subtitle: document.getElementById('th-sub').value.trim(),
+        startDate: document.getElementById('th-start').value.trim(),
+        endDate: document.getElementById('th-end').value.trim()
+      };
+      closeModal(); recalcAndSyncAll('已更新旅遊主題與日期');
+    }
+
+    // 旅伴與備註
+    function openAddCompanionModal() {
+      openDynamicModal(`
+        <h3 class="text-base font-black mb-3">新增旅伴</h3>
+        <form onsubmit="saveCompanion(event, -1)" class="space-y-3 text-sm">
+          <input id="mc-name" required placeholder="旅伴名稱" class="w-full px-3 py-1.5 rounded-xl border border-theme" />
+          <div class="flex justify-end gap-2"><button type="button" onclick="closeModal()" class="btn-outline px-4 py-1.5 text-xs font-bold">取消</button><button type="submit" class="btn-primary px-5 py-1.5 text-xs font-bold">新增</button></div>
+        </form>`);
+    }
+    function openEditCompanionModal(idx) {
+      openDynamicModal(`
+        <h3 class="text-base font-black mb-3">編輯旅伴名稱</h3>
+        <form onsubmit="saveCompanion(event, ${idx})" class="space-y-3 text-sm">
+          <input id="mc-name" required value="${escapeHtml(appData.basicInfo.companions[idx])}" class="w-full px-3 py-1.5 rounded-xl border border-theme" />
+          <div class="flex justify-end gap-2"><button type="button" onclick="closeModal()" class="btn-outline px-4 py-1.5 text-xs font-bold">取消</button><button type="submit" class="btn-primary px-5 py-1.5 text-xs font-bold">更新</button></div>
+        </form>`);
+    }
+    function saveCompanion(e, idx) {
+      e.preventDefault();
+      const name = document.getElementById('mc-name').value.trim();
+      if (!name) return;
+      if (idx >= 0) {
+        const oldName = appData.basicInfo.companions[idx];
+        appData.basicInfo.companions[idx] = name;
+        appData.expenses.forEach(ex => { if (ex.payer === oldName) ex.payer = name; });
+      } else {
+        appData.basicInfo.companions.push(name);
+      }
+      closeModal(); recalcAndSyncAll('已更新旅伴名單並連動 AA');
+    }
+    function deleteCompanion(idx) {
+      appData.basicInfo.companions.splice(idx, 1);
+      recalcAndSyncAll('已移除旅伴並重算分攤');
+    }
+    function openEditNoteModal() {
+      openDynamicModal(`
+        <h3 class="text-base font-black mb-3">編輯旅程備註</h3>
+        <form onsubmit="saveNote(event)" class="space-y-3 text-sm">
+          <textarea id="mn-text" rows="4" class="w-full px-3 py-2 rounded-xl border border-theme">${escapeHtml(appData.basicInfo.note)}</textarea>
+          <div class="flex justify-end gap-2"><button type="button" onclick="closeModal()" class="btn-outline px-4 py-1.5 text-xs font-bold">取消</button><button type="submit" class="btn-primary px-5 py-1.5 text-xs font-bold">儲存</button></div>
+        </form>`);
+    }
+    function saveNote(e) {
+      e.preventDefault();
+      appData.basicInfo.note = document.getElementById('mn-text').value.trim();
+      closeModal(); recalcAndSyncAll('已更新旅程備註');
+    }
+
+    // 航班 CRUD
+    function openFlightModal(id = '') {
+      const f = id ? appData.flights.find(x => x.id === id) : { type: '去程', date: '2027/01/10', airline: '長榮航空 EVA Air', flightNo: '', from: 'TPE 桃園', fromTerm: 'T2', depTime: '08:30', to: 'KIX 關西', toTerm: 'T1', arrTime: '12:00' };
+      openDynamicModal(`
+        <h3 class="text-base font-black mb-3">${id ? '編輯航班' : '新增航班'}</h3>
+        <form onsubmit="saveFlight(event, '${id}')" class="space-y-2.5 text-sm">
+          <div class="grid grid-cols-2 gap-2">
+            <select id="mf-type" class="px-3 py-1.5 rounded-xl border border-theme"><option value="去程" ${f.type === '去程' ? 'selected' : ''}>去程</option><option value="回程" ${f.type === '回程' ? 'selected' : ''}>回程</option></select>
+            <input id="mf-date" value="${escapeHtml(f.date)}" placeholder="日期" class="px-3 py-1.5 rounded-xl border border-theme" />
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            <input id="mf-air" value="${escapeHtml(f.airline)}" placeholder="航空公司" class="px-3 py-1.5 rounded-xl border border-theme" />
+            <input id="mf-no" required value="${escapeHtml(f.flightNo)}" placeholder="航班號" class="px-3 py-1.5 rounded-xl border border-theme" />
+          </div>
+          <div class="grid grid-cols-3 gap-2">
+            <input id="mf-from" value="${escapeHtml(f.from)}" class="px-2 py-1.5 rounded-xl border border-theme" />
+            <input id="mf-ft" value="${escapeHtml(f.fromTerm)}" class="px-2 py-1.5 rounded-xl border border-theme" />
+            <input id="mf-dep" type="time" value="${escapeHtml(f.depTime)}" class="px-2 py-1.5 rounded-xl border border-theme" />
+          </div>
+          <div class="grid grid-cols-3 gap-2">
+            <input id="mf-to" value="${escapeHtml(f.to)}" class="px-2 py-1.5 rounded-xl border border-theme" />
+            <input id="mf-tt" value="${escapeHtml(f.toTerm)}" class="px-2 py-1.5 rounded-xl border border-theme" />
+            <input id="mf-arr" type="time" value="${escapeHtml(f.arrTime)}" class="px-2 py-1.5 rounded-xl border border-theme" />
+          </div>
+          <div class="flex justify-end gap-2"><button type="button" onclick="closeModal()" class="btn-outline px-4 py-1.5 text-xs font-bold">取消</button><button type="submit" class="btn-primary px-5 py-1.5 text-xs font-bold">儲存</button></div>
+        </form>`);
+    }
+    function saveFlight(e, id) {
+      e.preventDefault();
+      const obj = { id: id || uid('fl'), type: document.getElementById('mf-type').value, date: document.getElementById('mf-date').value.trim(), airline: document.getElementById('mf-air').value.trim(), flightNo: document.getElementById('mf-no').value.trim(), from: document.getElementById('mf-from').value.trim(), fromTerm: document.getElementById('mf-ft').value.trim(), depTime: document.getElementById('mf-dep').value, to: document.getElementById('mf-to').value.trim(), toTerm: document.getElementById('mf-tt').value.trim(), arrTime: document.getElementById('mf-arr').value };
+      if (id) { const idx = appData.flights.findIndex(x => x.id === id); if (idx >= 0) appData.flights[idx] = obj; } else appData.flights.push(obj);
+      closeModal(); recalcAndSyncAll('已儲存航班');
+    }
+    function duplicateFlight(id) {
+      const idx = appData.flights.findIndex(x => x.id === id);
+      if (idx < 0) return;
+      const copy = clone(appData.flights[idx]); copy.id = uid('fl');
+      appData.flights.splice(idx + 1, 0, copy); recalcAndSyncAll('已複製航班');
+    }
+    function deleteFlight(id) { appData.flights = appData.flights.filter(x => x.id !== id); recalcAndSyncAll('已刪除航班'); }
+
+    // 住宿 CRUD
+    function openHotelModal(id = '') {
+      const h = id ? appData.hotels.find(x => x.id === id) : { name: '', dates: '01/10 – 01/13', checkIn: '15:00', checkOut: '11:00', address: '', totalJPY: 0, nights: 1 };
+      openDynamicModal(`
+        <h3 class="text-base font-black mb-3">${id ? '編輯住宿' : '新增住宿'}</h3>
+        <form onsubmit="saveHotel(event, '${id}')" class="space-y-2.5 text-sm">
+          <input id="mh-name" required value="${escapeHtml(h.name)}" placeholder="飯店名稱" class="w-full px-3 py-1.5 rounded-xl border border-theme" />
+          <div class="grid grid-cols-2 gap-2">
+            <input id="mh-dates" value="${escapeHtml(h.dates)}" placeholder="入住區間" class="px-3 py-1.5 rounded-xl border border-theme" />
+            <input id="mh-nights" type="number" min="1" value="${h.nights || 1}" placeholder="晚數" class="px-3 py-1.5 rounded-xl border border-theme" />
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            <input id="mh-in" value="${escapeHtml(h.checkIn)}" placeholder="Check-in" class="px-3 py-1.5 rounded-xl border border-theme" />
+            <input id="mh-out" value="${escapeHtml(h.checkOut)}" placeholder="Check-out" class="px-3 py-1.5 rounded-xl border border-theme" />
+          </div>
+          <input id="mh-jpy" type="number" min="0" value="${h.totalJPY || 0}" placeholder="總價 (JPY)" class="w-full px-3 py-1.5 rounded-xl border border-theme" />
+          <input id="mh-addr" value="${escapeHtml(h.address)}" placeholder="地址" class="w-full px-3 py-1.5 rounded-xl border border-theme" />
+          <div class="flex justify-end gap-2"><button type="button" onclick="closeModal()" class="btn-outline px-4 py-1.5 text-xs font-bold">取消</button><button type="submit" class="btn-primary px-5 py-1.5 text-xs font-bold">儲存</button></div>
+        </form>`);
+    }
+    function saveHotel(e, id) {
+      e.preventDefault();
+      const obj = { id: id || uid('ht'), name: document.getElementById('mh-name').value.trim(), dates: document.getElementById('mh-dates').value.trim(), nights: parseInt(document.getElementById('mh-nights').value, 10) || 1, checkIn: document.getElementById('mh-in').value.trim(), checkOut: document.getElementById('mh-out').value.trim(), totalJPY: parseInt(document.getElementById('mh-jpy').value, 10) || 0, address: document.getElementById('mh-addr').value.trim() };
+      if (id) { const idx = appData.hotels.findIndex(x => x.id === id); if (idx >= 0) appData.hotels[idx] = obj; } else appData.hotels.push(obj);
+      closeModal(); recalcAndSyncAll('已儲存住宿並同步至統計');
+    }
+    function duplicateHotel(id) {
+      const idx = appData.hotels.findIndex(x => x.id === id);
+      if (idx < 0) return;
+      const copy = clone(appData.hotels[idx]); copy.id = uid('ht');
+      appData.hotels.splice(idx + 1, 0, copy); recalcAndSyncAll('已複製住宿');
+    }
+    function deleteHotel(id) { appData.hotels = appData.hotels.filter(x => x.id !== id); recalcAndSyncAll('已刪除住宿'); }
+
+    // 天數 CRUD
+    function openAddDayModal() {
+      openDynamicModal(`
+        <h3 class="text-base font-black mb-3">新增一天行程</h3>
+        <form onsubmit="saveDay(event, -1)" class="space-y-3 text-sm">
+          <input id="md-date" required value="2027/01/17" placeholder="日期" class="w-full px-3 py-1.5 rounded-xl border border-theme" />
+          <input id="md-label" required placeholder="當日標題（例：1/17(日) 自由購物）" class="w-full px-3 py-1.5 rounded-xl border border-theme" />
+          <input id="md-hotel" placeholder="住宿飯店" class="w-full px-3 py-1.5 rounded-xl border border-theme" />
+          <div class="flex justify-end gap-2"><button type="button" onclick="closeModal()" class="btn-outline px-4 py-1.5 text-xs font-bold">取消</button><button type="submit" class="btn-primary px-5 py-1.5 text-xs font-bold">新增</button></div>
+        </form>`);
+    }
+    function openEditDayModal() {
+      const d = appData.days[currentDayIdx];
+      openDynamicModal(`
+        <h3 class="text-base font-black mb-3">編輯 Day ${currentDayIdx + 1} 資訊</h3>
+        <form onsubmit="saveDay(event, ${currentDayIdx})" class="space-y-3 text-sm">
+          <input id="md-date" required value="${escapeHtml(d.date)}" class="w-full px-3 py-1.5 rounded-xl border border-theme" />
+          <input id="md-label" required value="${escapeHtml(d.label)}" class="w-full px-3 py-1.5 rounded-xl border border-theme" />
+          <input id="md-hotel" value="${escapeHtml(d.hotel)}" class="w-full px-3 py-1.5 rounded-xl border border-theme" />
+          <div class="flex justify-end gap-2"><button type="button" onclick="closeModal()" class="btn-outline px-4 py-1.5 text-xs font-bold">取消</button><button type="submit" class="btn-primary px-5 py-1.5 text-xs font-bold">更新</button></div>
+        </form>`);
+    }
+    function saveDay(e, idx) {
+      e.preventDefault();
+      const date = document.getElementById('md-date').value.trim();
+      const label = document.getElementById('md-label').value.trim();
+      const hotel = document.getElementById('md-hotel').value.trim();
+      if (idx >= 0) {
+        Object.assign(appData.days[idx], { date, label, hotel });
+      } else {
+        appData.days.push({ id: uid('day'), date, label, hotel, spots: [] });
+        currentDayIdx = appData.days.length - 1;
+      }
+      closeModal(); recalcAndSyncAll('已更新天數並同步總表');
+    }
+
+    // 景點與 6 欄位交通段編輯（支援雙向計算）
+    function openAddSpotModal() {
+      const dayObj = appData.days[currentDayIdx];
+      const { computedSpots } = computeDaySchedule(dayObj);
+      const last = computedSpots[computedSpots.length - 1];
+      openDynamicModal(`
+        <h3 class="text-base font-black mb-3">新增 Day ${currentDayIdx + 1} 景點</h3>
+        <form onsubmit="saveNewSpot(event)" class="space-y-3 text-sm">
+          <input id="ns-name" required placeholder="景點名稱" class="w-full px-3 py-1.5 rounded-xl border border-theme" />
+          <div class="grid grid-cols-2 gap-2">
+            <div><label class="text-xs font-bold text-muted">出發時間</label><input id="ns-start" type="time" value="${last ? last.leaveStr : '09:00'}" class="w-full px-3 py-1.5 rounded-xl border border-theme" /></div>
+            <div><label class="text-xs font-bold text-muted">停留分鐘</label><input id="ns-stay" type="number" min="0" value="60" class="w-full px-3 py-1.5 rounded-xl border border-theme" /></div>
+          </div>
+          <div class="p-3 rounded-xl bg-soft border border-theme space-y-2 text-xs">
+            <div class="font-black text-secondary">初始交通段</div>
+            <div class="grid grid-cols-2 gap-2">
+              <input id="ns-from" value="${escapeHtml(last ? last.name : dayObj.hotel || '')}" placeholder="起點" class="px-2 py-1 rounded-lg border border-theme bg-white" />
+              <input id="ns-label" value="步行 / 電車" placeholder="交通工具名稱" class="px-2 py-1 rounded-lg border border-theme bg-white" />
+            </div>
+            <div class="grid grid-cols-2 gap-2">
+              <input id="ns-dur" type="number" min="0" value="20" placeholder="所需分鐘" class="px-2 py-1 rounded-lg border border-theme bg-white" />
+              <input id="ns-cost" type="number" min="0" value="0" placeholder="車資/門票 ¥" class="px-2 py-1 rounded-lg border border-theme bg-white" />
+            </div>
+          </div>
+          <div class="flex justify-end gap-2"><button type="button" onclick="closeModal()" class="btn-outline px-4 py-1.5 text-xs font-bold">取消</button><button type="submit" class="btn-primary px-5 py-1.5 text-xs font-bold">新增景點</button></div>
+        </form>`);
+    }
+    function saveNewSpot(e) {
+      e.preventDefault();
+      const name = document.getElementById('ns-name').value.trim();
+      appData.days[currentDayIdx].spots.push({
+        id: uid('sp'), name, baseStartTime: document.getElementById('ns-start').value || '09:00',
+        stayMin: parseInt(document.getElementById('ns-stay').value, 10) || 60, delayMin: 0, delayAction: 'shift',
+        steps: [{ type: 'move', icon: '🚆', label: document.getElementById('ns-label').value.trim(), from: document.getElementById('ns-from').value.trim(), to: name, durationMin: parseInt(document.getElementById('ns-dur').value, 10) || 20, cost: parseInt(document.getElementById('ns-cost').value, 10) || 0, badge: '', note: '', mapsMode: 'transit' }]
+      });
+      closeModal(); recalcAndSyncAll('已新增景點並同步總表');
+    }
+
+    function openEditSpotModal(spotId, focusIdx = -1) {
+      const spot = appData.days[currentDayIdx].spots.find(s => s.id === spotId);
+      if (!spot) return;
+      const icons = ['🚶', '🚌', '🚆', '🚢'];
+      const { computedSpots } = computeDaySchedule(appData.days[currentDayIdx]);
+      const comp = computedSpots.find(s => s.id === spotId) || spot;
+
+      const stepRows = spot.steps.map((st, i) => {
+        const cst = (comp.computedSteps && comp.computedSteps[i]) || {};
+        const depVal = cst.startStr || spot.baseStartTime;
+        const arrVal = cst.endStr || formatTime(parseTime(depVal) + (Number(st.durationMin) || 0));
+        const hi = i === focusIdx ? 'ring-2 ring-accent border-accent bg-amber-50/40' : 'border-theme bg-soft';
+        return `
+          <div class="p-2.5 rounded-xl border space-y-1.5 text-xs ${hi}">
+            <div class="flex items-center justify-between">
+              <span class="font-black text-secondary">${st.type === 'wait' ? '⏳ 等候段' : `${st.icon} 交通段`} #${i + 1}</span>
+              <div class="flex gap-1">
+                <button type="button" onclick="alignModalStep(${i}, '${spotId}')" class="px-2 py-0.5 rounded bg-white border border-theme text-[10px] font-bold">銜接前段</button>
+                <button type="button" onclick="deleteSpotStep('${spotId}', ${i})" class="px-2 py-0.5 rounded bg-rose-50 text-rose-600 text-[10px] font-bold">刪除</button>
+              </div>
+            </div>
+            <div class="grid grid-cols-3 gap-1.5">
+              <div><label class="text-[10px] text-muted font-bold">出發時間</label><input class="es-dep w-full px-1.5 py-1 rounded-lg border border-theme bg-white" data-idx="${i}" type="time" value="${depVal}" onchange="syncModalTimes('${spotId}')" /></div>
+              <div><label class="text-[10px] text-muted font-bold">所需分鐘</label><input class="es-dur w-full px-1.5 py-1 rounded-lg border border-theme bg-white" data-idx="${i}" type="number" min="0" value="${st.durationMin}" oninput="syncModalTimes('${spotId}')" /></div>
+              <div><label class="text-[10px] text-muted font-bold">抵達(反算)</label><input class="es-arr w-full px-1.5 py-1 rounded-lg border border-theme bg-stone-100 font-bold" data-idx="${i}" type="time" value="${arrVal}" onchange="reverseModalDur(${i}, '${spotId}')" /></div>
+            </div>
+            ${st.type === 'wait'
+              ? `<input class="es-place w-full px-2 py-1 rounded-lg border border-theme bg-white" data-idx="${i}" value="${escapeHtml(st.place || '')}" placeholder="等候地點" />`
+              : `<div class="grid grid-cols-3 gap-1.5">
+                  <select class="es-icon px-1.5 py-1 rounded-lg border border-theme bg-white" data-idx="${i}">${icons.map(ic => `<option value="${ic}" ${st.icon === ic ? 'selected' : ''}>${ic}</option>`).join('')}</select>
+                  <input class="es-label col-span-2 px-2 py-1 rounded-lg border border-theme bg-white" data-idx="${i}" value="${escapeHtml(st.label || '')}" placeholder="交通工具名稱" />
+                </div>
+                <div class="grid grid-cols-2 gap-1.5">
+                  <input class="es-from px-2 py-1 rounded-lg border border-theme bg-white" data-idx="${i}" value="${escapeHtml(st.from || '')}" placeholder="起點" />
+                  <input class="es-to px-2 py-1 rounded-lg border border-theme bg-white" data-idx="${i}" value="${escapeHtml(st.to || '')}" placeholder="終點" />
+                </div>
+                <div class="grid grid-cols-2 gap-1.5">
+                  <input class="es-cost px-2 py-1 rounded-lg border border-theme bg-white" data-idx="${i}" type="number" min="0" value="${st.cost || 0}" placeholder="車資 ¥" />
+                  <input class="es-badge px-2 py-1 rounded-lg border border-theme bg-white" data-idx="${i}" value="${escapeHtml(st.badge || '')}" placeholder="班次標籤" />
+                </div>`}
+            <input class="es-note w-full px-2 py-1 rounded-lg border border-theme bg-white" data-idx="${i}" value="${escapeHtml(st.note || '')}" placeholder="備註／等候說明" />
+          </div>`;
+      }).join('');
+
+      openDynamicModal(`
+        <h3 class="text-base font-black mb-2">編輯景點與 6 欄位交通段</h3>
+        <form onsubmit="saveSpotEdits(event, '${spotId}')" class="space-y-2.5 text-sm">
+          <input id="es-name" required value="${escapeHtml(spot.name)}" class="w-full px-3 py-1.5 rounded-xl border border-theme font-bold" />
+          <div class="grid grid-cols-2 gap-2">
+            <div><label class="text-[11px] font-bold text-muted">基準出發時間</label><input id="es-start" type="time" value="${escapeHtml(spot.baseStartTime)}" oninput="syncModalTimes('${spotId}')" class="w-full px-3 py-1.5 rounded-xl border border-theme" /></div>
+            <div><label class="text-[11px] font-bold text-muted">停留分鐘數</label><input id="es-stay" type="number" min="0" value="${spot.stayMin}" class="w-full px-3 py-1.5 rounded-xl border border-theme" /></div>
+          </div>
+          <div class="flex gap-1.5">
+            <button type="button" onclick="addSpotStep('${spotId}', 'move')" class="btn-outline px-2.5 py-1 text-[11px] font-bold">+ 交通段</button>
+            <button type="button" onclick="addSpotStep('${spotId}', 'wait')" class="btn-outline px-2.5 py-1 text-[11px] font-bold">+ 等候段</button>
+          </div>
+          <div class="space-y-2 max-h-64 overflow-y-auto pr-1">${stepRows}</div>
+          <div class="flex justify-end gap-2 pt-1">
+            <button type="button" onclick="closeModal()" class="btn-outline px-4 py-1.5 text-xs font-bold">取消</button>
+            <button type="submit" class="btn-primary px-5 py-1.5 text-xs font-bold">儲存並同步</button>
+          </div>
+        </form>`);
+    }
+
+    function syncModalTimes(spotId) {
+      let cursor = parseTime(document.getElementById('es-start').value);
+      document.querySelectorAll('.es-dur').forEach(durEl => {
+        const i = durEl.dataset.idx;
+        const dur = Math.max(0, parseInt(durEl.value, 10) || 0);
+        const depEl = document.querySelector(`.es-dep[data-idx="${i}"]`);
+        const arrEl = document.querySelector(`.es-arr[data-idx="${i}"]`);
+        if (depEl) depEl.value = formatTime(cursor);
+        if (arrEl) arrEl.value = formatTime(cursor + dur);
+        cursor += dur;
+      });
+    }
+    function reverseModalDur(i, spotId) {
+      const depEl = document.querySelector(`.es-dep[data-idx="${i}"]`);
+      const arrEl = document.querySelector(`.es-arr[data-idx="${i}"]`);
+      const durEl = document.querySelector(`.es-dur[data-idx="${i}"]`);
+      let diff = parseTime(arrEl.value) - parseTime(depEl.value);
+      if (diff < 0) diff += 1440;
+      durEl.value = diff;
+      syncModalTimes(spotId);
+    }
+    function alignModalStep(i, spotId) { syncModalTimes(spotId); showToast('已對齊前段並重算'); }
+    function addSpotStep(spotId, type) {
+      const spot = appData.days[currentDayIdx].spots.find(s => s.id === spotId);
+      if (!spot) return;
+      spot.steps.push(type === 'wait' ? { type: 'wait', place: '轉乘站', durationMin: 10, note: '' } : { type: 'move', icon: '🚌', label: '路線巴士', from: '', to: '', durationMin: 15, cost: 0, badge: '', note: '', mapsMode: 'transit' });
+      openEditSpotModal(spotId, spot.steps.length - 1);
+    }
+    function deleteSpotStep(spotId, idx) {
+      const spot = appData.days[currentDayIdx].spots.find(s => s.id === spotId);
+      if (!spot) return;
+      spot.steps.splice(idx, 1);
+      openEditSpotModal(spotId);
+    }
+    function saveSpotEdits(e, spotId) {
+      e.preventDefault();
+      const spot = appData.days[currentDayIdx].spots.find(s => s.id === spotId);
+      if (!spot) return;
+      spot.name = document.getElementById('es-name').value.trim();
+      spot.baseStartTime = document.getElementById('es-start').value;
+      spot.stayMin = Math.max(0, parseInt(document.getElementById('es-stay').value, 10) || 0);
+      ['dur', 'icon', 'label', 'from', 'to', 'cost', 'badge', 'place', 'note'].forEach(key => {
+        document.querySelectorAll(`.es-${key}`).forEach(el => {
+          const st = spot.steps[parseInt(el.dataset.idx, 10)];
+          if (!st) return;
+          if (key === 'dur') st.durationMin = Math.max(0, parseInt(el.value, 10) || 0);
+          else if (key === 'cost') st.cost = Math.max(0, parseInt(el.value, 10) || 0);
+          else st[key] = el.value.trim();
+        });
+      });
+      closeModal(); recalcAndSyncAll('已更新景點與交通並同步全站');
+    }
+
+    // 轉乘詳情文字編輯 Modal
+    function openEditTransferModal(spotId, stepIdx) {
+      const spot = appData.days[currentDayIdx].spots.find(s => s.id === spotId);
+      if (!spot || !spot.steps[stepIdx]) return;
+      const tr = spot.steps[stepIdx].transfer || {};
+      openDynamicModal(`
+        <h3 class="text-base font-black mb-3">編輯轉乘詳情</h3>
+        <form onsubmit="saveTransferDetails(event, '${spotId}', ${stepIdx})" class="space-y-2.5 text-sm">
+          <div>
+            <label class="text-xs font-bold text-muted">轉乘車站</label>
+            <input id="tr-station" value="${escapeHtml(tr.station || '')}" placeholder="例：關西機場 第 1 航廈" class="w-full px-3 py-1.5 rounded-xl border border-theme" />
+          </div>
+          <div>
+            <label class="text-xs font-bold text-muted">月台／出口</label>
+            <input id="tr-platform" value="${escapeHtml(tr.platform || '')}" placeholder="例：1F 6 號巴士月台" class="w-full px-3 py-1.5 rounded-xl border border-theme" />
+          </div>
+          <div>
+            <label class="text-xs font-bold text-muted">搭乘方向</label>
+            <input id="tr-direction" value="${escapeHtml(tr.direction || '')}" placeholder="例：往神戶三宮" class="w-full px-3 py-1.5 rounded-xl border border-theme" />
+          </div>
+          <div>
+            <label class="text-xs font-bold text-muted">轉乘步行路線</label>
+            <textarea id="tr-walk" rows="2" placeholder="描述出口、電梯或步行指標..." class="w-full px-3 py-1.5 rounded-xl border border-theme">${escapeHtml(tr.walkRoute || '')}</textarea>
+          </div>
+          <div>
+            <label class="text-xs font-bold text-muted">下一段交通（留空則自動帶入下段行程）</label>
+            <input id="tr-next" value="${escapeHtml(tr.nextStep || '')}" placeholder="選填：手動覆寫下一段交通說明" class="w-full px-3 py-1.5 rounded-xl border border-theme" />
+          </div>
+          <div>
+            <label class="text-xs font-bold text-muted">注意事項</label>
+            <textarea id="tr-warning" rows="2" placeholder="例：尖峰時段建議提早排隊、ICOCA 可刷" class="w-full px-3 py-1.5 rounded-xl border border-theme">${escapeHtml(tr.warning || '')}</textarea>
+          </div>
+          <div class="flex justify-end gap-2 pt-1">
+            <button type="button" onclick="closeModal()" class="btn-outline px-4 py-1.5 text-xs font-bold">取消</button>
+            <button type="submit" class="btn-primary px-5 py-1.5 text-xs font-bold">儲存資訊</button>
+          </div>
+        </form>`);
+    }
+    function saveTransferDetails(e, spotId, stepIdx) {
+      e.preventDefault();
+      const spot = appData.days[currentDayIdx].spots.find(s => s.id === spotId);
+      if (!spot || !spot.steps[stepIdx]) return;
+      spot.steps[stepIdx].transfer = {
+        station: document.getElementById('tr-station').value.trim(),
+        platform: document.getElementById('tr-platform').value.trim(),
+        direction: document.getElementById('tr-direction').value.trim(),
+        walkRoute: document.getElementById('tr-walk').value.trim(),
+        nextStep: document.getElementById('tr-next').value.trim(),
+        warning: document.getElementById('tr-warning').value.trim()
+      };
+      closeModal(); recalcAndSyncAll('已更新轉乘詳情');
+    }
+
+    // 轉乘照片上傳、編輯、刪除與燈箱
+    function triggerTransferPhotoUpload(spotId, stepIdx) {
+      activeTransferUpload = { spotId, stepIdx };
+      document.getElementById('transfer-photo-input').click();
+    }
+    function handleTransferPhotoUpload(e) {
+      const file = e.target.files[0];
+      if (!file || !activeTransferUpload) return;
+      const { spotId, stepIdx } = activeTransferUpload;
+      const reader = new FileReader();
+      reader.onload = ev => {
+        const img = new Image();
+        img.onload = () => {
+          const canvas = document.createElement('canvas');
+          const scale = Math.min(1, 800 / img.width);
+          canvas.width = img.width * scale; canvas.height = img.height * scale;
+          canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+          const spot = appData.days[currentDayIdx].spots.find(s => s.id === spotId);
+          if (spot && spot.steps[stepIdx]) {
+            if (!Array.isArray(spot.steps[stepIdx].photos)) spot.steps[stepIdx].photos = [];
+            spot.steps[stepIdx].photos.push({
+              id: uid('tp'),
+              type: '車站入口',
+              caption: '',
+              dataUrl: canvas.toDataURL('image/jpeg', 0.72)
+            });
+            recalcAndSyncAll('轉乘圖片已新增！');
+          }
+        };
+        img.src = ev.target.result;
+      };
+      reader.readAsDataURL(file);
+      e.target.value = '';
+    }
+    function openEditTransferPhotoModal(spotId, stepIdx, photoId) {
+      const spot = appData.days[currentDayIdx].spots.find(s => s.id === spotId);
+      const st = spot && spot.steps[stepIdx];
+      const ph = st && Array.isArray(st.photos) ? st.photos.find(p => p.id === photoId) : null;
+      if (!ph) return;
+      openDynamicModal(`
+        <h3 class="text-base font-black mb-3">編輯轉乘圖片資訊</h3>
+        <form onsubmit="saveTransferPhotoEdit(event, '${spotId}', ${stepIdx}, '${photoId}')" class="space-y-3 text-sm">
+          <img src="${ph.dataUrl}" alt="預覽" class="w-full h-40 object-cover rounded-xl border border-theme" />
+          <div>
+            <label class="text-xs font-bold text-muted">圖片類型</label>
+            <select id="tp-type" class="w-full px-3 py-1.5 rounded-xl border border-theme">
+              ${TRANSFER_PHOTO_TYPES.map(t => `<option value="${t}" ${ph.type === t ? 'selected' : ''}>${t}</option>`).join('')}
+            </select>
+          </div>
+          <div>
+            <label class="text-xs font-bold text-muted">簡短說明</label>
+            <input id="tp-cap" value="${escapeHtml(ph.caption || '')}" placeholder="例：往東改札口右手邊電梯" class="w-full px-3 py-1.5 rounded-xl border border-theme" />
+          </div>
+          <div class="flex justify-end gap-2">
+            <button type="button" onclick="closeModal()" class="btn-outline px-4 py-1.5 text-xs font-bold">取消</button>
+            <button type="submit" class="btn-primary px-5 py-1.5 text-xs font-bold">儲存</button>
+          </div>
+        </form>`);
+    }
+    function saveTransferPhotoEdit(e, spotId, stepIdx, photoId) {
+      e.preventDefault();
+      const spot = appData.days[currentDayIdx].spots.find(s => s.id === spotId);
+      const st = spot && spot.steps[stepIdx];
+      const ph = st && Array.isArray(st.photos) ? st.photos.find(p => p.id === photoId) : null;
+      if (!ph) return;
+      ph.type = document.getElementById('tp-type').value;
+      ph.caption = document.getElementById('tp-cap').value.trim();
+      closeModal(); recalcAndSyncAll('已更新圖片資訊');
+    }
+    function deleteTransferPhoto(spotId, stepIdx, photoId) {
+      const spot = appData.days[currentDayIdx].spots.find(s => s.id === spotId);
+      const st = spot && spot.steps[stepIdx];
+      if (!st || !Array.isArray(st.photos)) return;
+      st.photos = st.photos.filter(p => p.id !== photoId);
+      recalcAndSyncAll('已刪除轉乘圖片');
+    }
+    function openLightbox(src, caption = '') {
+      document.getElementById('lightbox-img').src = src;
+      document.getElementById('lightbox-caption').textContent = caption;
+      const ov = document.getElementById('lightbox-overlay');
+      ov.classList.remove('hidden'); ov.classList.add('flex');
+    }
+    function closeLightbox() {
+      const ov = document.getElementById('lightbox-overlay');
+      ov.classList.add('hidden'); ov.classList.remove('flex');
+    }
+
+    // 記帳 CRUD
+    function openExpenseModal(id = '') {
+      const ex = id ? appData.expenses.find(x => x.id === id) : { date: appData.days[currentDayIdx]?.date || '2027/01/10', title: '', category: '餐費', amount: '', currency: 'JPY', payer: appData.basicInfo.companions[0], note: '' };
+      openDynamicModal(`
+        <h3 class="text-base font-black mb-3">${id ? '編輯記帳' : '新增記帳'}</h3>
+        <form onsubmit="saveExpense(event, '${id}')" class="space-y-2.5 text-sm">
+          <div class="grid grid-cols-2 gap-2">
+            <input id="me-date" required value="${escapeHtml(ex.date)}" placeholder="2027/01/10" class="px-3 py-1.5 rounded-xl border border-theme" />
+            <select id="me-cat" class="px-3 py-1.5 rounded-xl border border-theme">${EXP_CATEGORIES.map(c => `<option value="${c}" ${ex.category === c ? 'selected' : ''}>${c}</option>`).join('')}</select>
+          </div>
+          <input id="me-title" required value="${escapeHtml(ex.title)}" placeholder="項目名稱" class="w-full px-3 py-1.5 rounded-xl border border-theme" />
+          <div class="grid grid-cols-2 gap-2">
+            <input id="me-amt" type="number" step="any" required value="${ex.amount}" placeholder="金額" class="px-3 py-1.5 rounded-xl border border-theme" />
+            <select id="me-cur" class="px-2 py-1.5 rounded-xl border border-theme"><option value="JPY" ${ex.currency === 'JPY' ? 'selected' : ''}>JPY</option><option value="TWD" ${ex.currency === 'TWD' ? 'selected' : ''}>TWD</option></select>
+          </div>
+          <select id="me-payer" class="w-full px-3 py-1.5 rounded-xl border border-theme">${appData.basicInfo.companions.map(c => `<option value="${escapeHtml(c)}" ${ex.payer === c ? 'selected' : ''}>${escapeHtml(c)}</option>`).join('')}</select>
+          <input id="me-note" value="${escapeHtml(ex.note || '')}" placeholder="備註（選填）" class="w-full px-3 py-1.5 rounded-xl border border-theme" />
+          <div class="flex justify-end gap-2"><button type="button" onclick="closeModal()" class="btn-outline px-4 py-1.5 text-xs font-bold">取消</button><button type="submit" class="btn-primary px-5 py-1.5 text-xs font-bold">${id ? '更新' : '新增'}</button></div>
+        </form>`);
+    }
+    function saveExpense(e, id) {
+      e.preventDefault();
+      const obj = { id: id || uid('ex'), date: document.getElementById('me-date').value.trim(), title: document.getElementById('me-title').value.trim(), category: document.getElementById('me-cat').value, amount: parseFloat(document.getElementById('me-amt').value) || 0, currency: document.getElementById('me-cur').value, payer: document.getElementById('me-payer').value, note: document.getElementById('me-note').value.trim() };
+      if (id) { const idx = appData.expenses.findIndex(x => x.id === id); if (idx >= 0) appData.expenses[idx] = obj; } else appData.expenses.unshift(obj);
+      closeModal(); recalcAndSyncAll('已更新記帳並重算 AA 結算');
+    }
+    function duplicateExpense(id) {
+      const idx = appData.expenses.findIndex(x => x.id === id);
+      if (idx < 0) return;
+      const copy = clone(appData.expenses[idx]); copy.id = uid('ex');
+      appData.expenses.splice(idx + 1, 0, copy); recalcAndSyncAll('已複製記帳明細');
+    }
+    function deleteExpense(id) { appData.expenses = appData.expenses.filter(x => x.id !== id); recalcAndSyncAll('已刪除記帳明細'); }
+
+    // 行李 CRUD（支援新增與編輯）
+    function openPackingModal(id = '') {
+      const pk = id ? appData.packing.find(x => x.id === id) : { cat: '證件與金錢', name: '', checked: false };
+      if (!pk) return;
+      openDynamicModal(`
+        <h3 class="text-base font-black mb-3">${id ? '編輯行李項目' : '新增行李項目'}</h3>
+        <form onsubmit="savePacking(event, '${id}')" class="space-y-3 text-sm">
+          <select id="mp-cat" class="w-full px-3 py-1.5 rounded-xl border border-theme">
+            ${PACKING_CATEGORIES.map(c => `<option value="${c}" ${pk.cat === c ? 'selected' : ''}>${c}</option>`).join('')}
+          </select>
+          <input id="mp-name" required value="${escapeHtml(pk.name)}" placeholder="項目名稱" class="w-full px-3 py-1.5 rounded-xl border border-theme" />
+          <div class="flex justify-end gap-2"><button type="button" onclick="closeModal()" class="btn-outline px-4 py-1.5 text-xs font-bold">取消</button><button type="submit" class="btn-primary px-5 py-1.5 text-xs font-bold">${id ? '更新' : '新增'}</button></div>
+        </form>`);
+    }
+    function savePacking(e, id) {
+      e.preventDefault();
+      const cat = document.getElementById('mp-cat').value;
+      const name = document.getElementById('mp-name').value.trim();
+      if (id) {
+        const pk = appData.packing.find(x => x.id === id);
+        if (pk) { pk.cat = cat; pk.name = name; }
+      } else {
+        appData.packing.push({ id: uid('pk'), cat, name, checked: false });
+      }
+      closeModal(); recalcAndSyncAll(id ? '已更新行李項目' : '已新增行李');
+    }
+
+    // 拍立得打卡點 CRUD（支援新增與編輯日期、景點、文字）
+    function openSpotCardModal(id = '') {
+      const s = id ? appData.spots.find(x => x.id === id) : { name: '', area: '神戶・自由時間', date: appData.days[currentDayIdx]?.date || '2027/01/10', tag: '必拍', note: '', visited: false, photo: '' };
+      if (!s) return;
+      openDynamicModal(`
+        <h3 class="text-base font-black mb-3">${id ? '編輯拍立得回憶' : '新增打卡點'}</h3>
+        <form onsubmit="saveSpotCard(event, '${id}')" class="space-y-2.5 text-sm">
+          <input id="ms-name" required value="${escapeHtml(s.name)}" placeholder="景點名稱" class="w-full px-3 py-1.5 rounded-xl border border-theme" />
+          <div class="grid grid-cols-2 gap-2">
+            <input id="ms-date" value="${escapeHtml(s.date || '')}" placeholder="2027/01/10" class="px-3 py-1.5 rounded-xl border border-theme" />
+            <input id="ms-tag" value="${escapeHtml(s.tag || '必拍')}" placeholder="標籤" class="px-3 py-1.5 rounded-xl border border-theme" />
+          </div>
+          <input id="ms-area" value="${escapeHtml(s.area)}" placeholder="地區" class="w-full px-3 py-1.5 rounded-xl border border-theme" />
+          <textarea id="ms-note" rows="2" placeholder="回憶文字／備註" class="w-full px-3 py-1.5 rounded-xl border border-theme">${escapeHtml(s.note)}</textarea>
+          <div class="flex justify-end gap-2"><button type="button" onclick="closeModal()" class="btn-outline px-4 py-1.5 text-xs font-bold">取消</button><button type="submit" class="btn-primary px-5 py-1.5 text-xs font-bold">${id ? '更新' : '新增'}</button></div>
+        </form>`);
+    }
+    function saveSpotCard(e, id) {
+      e.preventDefault();
+      const name = document.getElementById('ms-name').value.trim();
+      const date = document.getElementById('ms-date').value.trim();
+      const tag = document.getElementById('ms-tag').value.trim() || '必拍';
+      const area = document.getElementById('ms-area').value.trim();
+      const note = document.getElementById('ms-note').value.trim();
+      if (id) {
+        const s = appData.spots.find(x => x.id === id);
+        if (s) Object.assign(s, { name, date, tag, area, note });
+      } else {
+        appData.spots.unshift({ id: uid('sp'), name, area, date, tag, note, visited: false, photo: '' });
+      }
+      closeModal(); recalcAndSyncAll(id ? '已更新拍立得回憶' : '已新增打卡點');
+    }
+
+    /* =====================================================================
+       10. JSON 備份與初始化
+       ===================================================================== */
+    function exportDataJSON() {
+      try {
+        const blob = new Blob([JSON.stringify(appData, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url; a.download = `kobe_handbook_2027_${new Date().toISOString().slice(0, 10)}.json`;
+        a.click(); URL.revokeObjectURL(url);
+        showToast('已匯出 JSON 備份檔');
+      } catch (e) { showToast('匯出失敗', 'fa-triangle-exclamation'); }
+    }
+    function importDataJSON(e) {
+      const file = e.target.files[0]; if (!file) return;
+      const reader = new FileReader();
+      reader.onload = ev => {
+        try {
+          const parsed = JSON.parse(ev.target.result);
+          if (parsed && Array.isArray(parsed.days)) { appData = parsed; recalcAndSyncAll('已成功匯入 JSON 資料'); }
+          else showToast('檔案格式不符', 'fa-triangle-exclamation');
+        } catch (err) { showToast('讀取失敗', 'fa-triangle-exclamation'); }
+      };
+      reader.readAsText(file); e.target.value = '';
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      document.getElementById('exchange-rate-input').addEventListener('change', e => {
+        const val = parseFloat(e.target.value);
+        if (val > 0) { appData.exchangeRate = val; recalcAndSyncAll('匯率已更新'); }
+      });
+      switchTab('itinerary');
+    });
+  </script>
+</body>
+</html>
